@@ -29,7 +29,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
   --bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830
 }
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
-.w{max-width:1180px;margin:0 auto;padding:16px}
+.w{max-width:1200px;margin:0 auto;padding:16px}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
 h1{font:700 clamp(28px,5vw,42px)/1.1 Georgia,serif;margin:6px 0 4px}
 .sub{color:var(--mut);margin:0}
@@ -66,7 +66,8 @@ button.wheel-btn{background:linear-gradient(135deg,#e5b953,#c48c25);color:#251b0
 button.wheel-btn.cd{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 button.danger{background:#c0392b22;color:var(--red);border:1px solid #c0392b55;padding:6px 10px;font-size:13px}
 button.g{background:#ffffff26;color:#fff;padding:6px 10px;font-size:13px}
-button.k{width:42px;height:42px;padding:0;border-radius:50%;border:3px dashed #fffb;color:#fff;font-size:13px;box-shadow:0 2px 4px #0006}
+button.k{width:36px;height:36px;padding:0;border-radius:50%;border:2.5px dashed #fffb;color:#fff;font-size:12px;box-shadow:0 2px 4px #0006;transition:transform .1s}
+button.k:active:not(:disabled){transform:scale(.92)}
 .k[data-v="5"]{background:#b3282d}.k[data-v="25"]{background:#1f5fa8}.k[data-v="100"]{background:#1d1d1d}.k[data-v="500"]{background:#6b2f8a}
 .notice{padding:9px 12px;border-radius:10px;font-size:14px;margin:10px 0;font-weight:500}
 .notice.err{background:#c0392b1f;color:var(--red);border:1px solid #c0392b55}
@@ -91,28 +92,193 @@ button.k{width:42px;height:42px;padding:0;border-radius:50%;border:3px dashed #f
 .divider{border:0;border-top:1px solid var(--line);margin:14px 0}
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .topbar-mid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
-.table{background:radial-gradient(ellipse at 50% 0,#17805a,#0b4d34 70%);border:7px solid #3b2314;border-radius:28px;padding:16px;color:#fff;box-shadow:0 8px 30px #0005}
-.dl{text-align:center}.dl .cards{justify-content:center}
-.lab{font-weight:700;font-size:17px}
-.print{text-align:center;font:italic 15px Georgia,serif;color:#d4a84bcc;margin:14px 0}
-.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px}
-.p{background:#0003;border:2px solid transparent;border-radius:14px;padding:10px;min-height:130px}
-.p.me-seat{background:#0000004d;border-color:#ffffff44}
+
+/* --- Table de Blackjack en demi-cercle (style casino) --- */
+.table-shell{position:relative;padding-bottom:8px}
+.table{
+  position:relative;
+  background:radial-gradient(ellipse 85% 95% at 50% 8%,#1c8d64 0%,#0f6243 52%,#073c27 100%);
+  border:14px solid #3c2214;
+  border-radius:36px 36px 50% 50% / 36px 36px 175px 175px;
+  padding:14px 24px 86px;
+  color:#fff;
+  box-shadow:
+    inset 0 0 0 2px #d4a84b7a,
+    inset 0 12px 36px rgba(0,0,0,.48),
+    0 16px 40px rgba(0,0,0,.45);
+  overflow:hidden;
+}
+.table::before{
+  content:'';
+  position:absolute;
+  inset:12px 18px 26px;
+  border-radius:26px 26px 50% 50% / 26px 26px 150px 150px;
+  border:1.5px solid rgba(212,168,75,.28);
+  pointer-events:none;
+}
+.dealer-rack{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:6px;
+  width:fit-content;
+  margin:0 auto 10px;
+  padding:5px 12px;
+  border-radius:10px;
+  background:linear-gradient(#1f120b,#311d11);
+  border:1px solid #d4a84b66;
+  box-shadow:inset 0 2px 6px #000a,0 2px 6px #0005;
+}
+.rack-col{
+  width:24px;
+  height:14px;
+  border-radius:3px;
+  background:repeating-linear-gradient(90deg,var(--rc) 0 4px,rgba(255,255,255,.55) 4px 5px);
+  box-shadow:inset 0 1px 2px #fff4,0 1px 2px #0008;
+}
+.dl{text-align:center;position:relative;z-index:2}
+.dl .cards{justify-content:center}
+.lab{font-weight:700;font-size:17px;text-shadow:0 1px 3px #0007}
+.felt-arc{
+  display:block;
+  width:min(100%,860px);
+  height:78px;
+  margin:2px auto -6px;
+  pointer-events:none;
+  position:relative;
+  z-index:1;
+}
+.felt-arc text{
+  fill:#e8c468cc;
+  font:italic 700 13px Georgia,serif;
+  letter-spacing:.1em;
+}
+.pl{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
+  gap:10px;
+  position:relative;
+  z-index:2;
+}
+@media(min-width:900px){
+  .pl.arc{
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    gap:10px;
+    padding:0 10px 10px;
+  }
+  .pl.arc .p{
+    flex:1 1 0;
+    min-width:152px;
+    max-width:210px;
+    margin-top:var(--arc-y,0px);
+    transform:rotate(var(--arc-r,0deg));
+    transform-origin:top center;
+  }
+}
+@media(max-width:899px){
+  .table{
+    border-width:10px;
+    border-radius:26px 26px 46% 46% / 26px 26px 56px 56px;
+    padding:14px 14px 54px;
+  }
+  .felt-arc{height:58px}
+}
+.p{
+  background:rgba(0,0,0,.24);
+  border:2px solid rgba(255,255,255,.08);
+  border-radius:16px;
+  padding:10px;
+  min-height:130px;
+  transition:border-color .2s,box-shadow .2s;
+}
+.p.me-seat{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.32)}
 .p.act{border-color:var(--gold);box-shadow:0 0 0 3px #d4a84b55}
 .p.out{opacity:.55}
-.nm{font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.nm{font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px}
 .nm .badge.acc{background:#d4a84b44;color:#fff;border-color:#d4a84b99}
 .nm .badge.gst{background:#ffffff22;color:#ffffffcc}
 .mut{font-size:13px;opacity:.88}
-.cards{display:flex;flex-wrap:wrap;gap:5px;min-height:56px;margin-top:4px}
+.cards{display:flex;flex-wrap:wrap;gap:5px;min-height:56px;margin-top:6px}
 
-/* --- Cartes & Animation 3D de retournement --- */
-.c-wrap{width:38px;height:54px;perspective:650px;display:inline-block}
+/* --- Cercles de mise & Piles de jetons posées sur le tapis --- */
+.bet-spot{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:8px;
+  margin-top:8px;
+  padding:8px 11px 7px;
+  border-radius:999px;
+  background:radial-gradient(ellipse at 50% 65%,rgba(0,0,0,.18),rgba(0,0,0,.4));
+  border:2px dashed #d4a84b99;
+  min-height:46px;
+}
+.bet-spot.sm{margin-top:6px;padding:6px 10px 5px;min-height:38px}
+.bet-spot.empty-bet{align-items:center;justify-content:flex-start;border-color:#ffffff36;background:#0000001f}
+.bet-spot.confirmed{border-style:solid;border-color:#e2b548bb;box-shadow:inset 0 0 10px #d4a84b22}
+.bet-spot.win{border-style:solid;border-color:#2e9e5b;background:radial-gradient(ellipse at 50% 70%,#2e9e5b3f,#0000003d);box-shadow:0 0 12px #2e9e5b55}
+.bet-spot.lose{border-style:dashed;border-color:#ffffff2b;opacity:.45}
+.bet-spot.push{border-style:solid;border-color:#9aa79f88}
+.bet-ring{width:28px;height:22px;border-radius:50%;border:2px dashed #d4a84b88;flex-shrink:0}
+.chip-stacks{display:flex;flex-wrap:wrap;align-items:flex-end;gap:5px;padding-top:4px}
+.chip-col{position:relative;width:28px;flex-shrink:0}
+.chip-mini{
+  position:absolute;
+  left:0;
+  width:28px;
+  height:21px;
+  border-radius:50%;
+  border:2px dashed rgba(255,255,255,.84);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font:800 8.5px/1 system-ui,sans-serif;
+  letter-spacing:-.02em;
+  color:#fff;
+  box-shadow:0 3px 0 rgba(0,0,0,.52),inset 0 1px 1px rgba(255,255,255,.35);
+  user-select:none;
+}
+.chip-mini.d1000{background:radial-gradient(circle at 35% 30%,#f1cb69,#b9841b);color:#251b06;border-color:#fff5cc}
+.chip-mini.d500{background:radial-gradient(circle at 35% 30%,#8a43b0,#552270)}
+.chip-mini.d100{background:radial-gradient(circle at 35% 30%,#383838,#111)}
+.chip-mini.d25{background:radial-gradient(circle at 35% 30%,#2d79cf,#16457d)}
+.chip-mini.d5{background:radial-gradient(circle at 35% 30%,#d63a40,#8d1c20)}
+.chip-mini.d1{background:radial-gradient(circle at 35% 30%,#f5f1e6,#cbc4b2);color:#222;border-color:#555}
+.chip-mini.pop{animation:chipDrop .3s cubic-bezier(.2,.9,.3,1) both}
+@keyframes chipDrop{
+  0%{transform:translateY(-15px) scale(.82);opacity:0}
+  70%{transform:translateY(1px) scale(1.06);opacity:1}
+  100%{transform:translateY(0) scale(1);opacity:1}
+}
+.chip-mul{
+  position:absolute;
+  top:-7px;
+  right:-6px;
+  font-size:9px;
+  font-weight:800;
+  padding:1px 4px;
+  border-radius:99px;
+  background:#141c18;
+  color:#ffe399;
+  border:1px solid var(--gold);
+  line-height:1.2;
+  z-index:3;
+}
+.bet-total{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;flex-shrink:0}
+.bet-num{font-weight:800;font-size:14px;color:#ffe6a1;font-variant-numeric:tabular-nums}
+.bet-sub{font-size:10.5px;opacity:.82}
+
+/* --- Cartes & Animation 3D de retournement (~1.15s) --- */
+.c-wrap{width:38px;height:54px;perspective:720px;display:inline-block}
 .c-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
-.c-inner.flip{animation:cardFlip .62s cubic-bezier(.2,.85,.3,1) both}
+.c-inner.flip{animation:cardFlip 1.15s cubic-bezier(.22,.82,.28,1) both}
 @keyframes cardFlip{
-  0%{transform:translateY(-16px) scale(.88) rotateY(180deg);opacity:.45}
-  38%{transform:translateY(-5px) scale(1.06) rotateY(102deg);opacity:1}
+  0%{transform:translateY(-22px) scale(.86) rotateY(180deg);opacity:0}
+  16%{transform:translateY(-13px) scale(.95) rotateY(180deg);opacity:1}
+  54%{transform:translateY(-7px) scale(1.09) rotateY(90deg);opacity:1}
+  84%{transform:translateY(-1px) scale(1.02) rotateY(-5deg);opacity:1}
   100%{transform:translateY(0) scale(1) rotateY(0deg);opacity:1}
 }
 .c-face,.c-back{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 5px #0007}
@@ -132,14 +298,30 @@ button.k{width:42px;height:42px;padding:0;border-radius:50%;border:3px dashed #f
   text-shadow:0 1px 2px #0009;
 }
 .c.e{width:38px;height:54px;border-radius:6px;background:none;border:2px dashed #fff5;box-shadow:none}
-@media(prefers-reduced-motion:reduce){.c-inner.flip{animation:none}}
+@media(prefers-reduced-motion:reduce){.c-inner.flip,.chip-mini.pop{animation:none}}
 
-.h{margin-top:6px;padding:4px;border-radius:8px}.h.cur{background:#ffffff1f}
-.ht{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.h{margin-top:6px;padding:6px;border-radius:10px;background:#00000018}.h.cur{background:#ffffff1f}
+.ht{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff3}
 .tag.win{background:#2e9e5b}.tag.lose{background:#b3382c}.tag.push{background:#7d8a82}
-.ctl{position:sticky;bottom:0;margin:14px -16px -16px;padding:12px 16px;text-align:center;background:linear-gradient(#0b4d3400,#0b4d34 35%);border-radius:0 0 20px 20px}
+
+/* --- Console d'action sous le bord arrondi de la table --- */
+.ctl{
+  position:sticky;
+  bottom:8px;
+  max-width:740px;
+  margin:-30px auto 0;
+  padding:12px 18px;
+  text-align:center;
+  color:#fff;
+  background:rgba(13,44,32,.94);
+  backdrop-filter:blur(6px);
+  border:2px solid #d4a84b99;
+  border-radius:20px;
+  box-shadow:0 10px 28px rgba(0,0,0,.45);
+  z-index:10;
+}
 .msg{font-weight:600;margin-bottom:8px}.ctl button{margin:3px}
 .cd-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:#0005;color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums}
 .lb-wrap{overflow-x:auto}
@@ -207,6 +389,14 @@ const WHEEL_SLICES = [
   { val: 500,  label: '500',    color: '#b8322c', text: '#fff' },
   { val: 1000, label: '★ 1000', color: '#e2b548', text: '#241904' }
 ];
+const CHIP_DENOMS = [
+  { v: 1000, cls: 'd1000', lbl: '1k' },
+  { v: 500,  cls: 'd500',  lbl: '500' },
+  { v: 100,  cls: 'd100',  lbl: '100' },
+  { v: 25,   cls: 'd25',   lbl: '25' },
+  { v: 5,    cls: 'd5',    lbl: '5' },
+  { v: 1,    cls: 'd1',    lbl: '1' }
+];
 const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const START_POINTS = 1000;
 const RELOAD_POINTS = 500;
@@ -224,6 +414,87 @@ const val = h => {
   while (t > 21 && a) { t -= 10; a--; }
   return { t, soft: a > 0 };
 };
+
+let lastChipPop = null;
+
+function dealerRackHtml() {
+  const cols = ['#b3282d','#b3282d','#1f5fa8','#1f5fa8','#1d1d1d','#1d1d1d','#6b2f8a','#d4a84b'];
+  return `<div class="dealer-rack" aria-hidden="true">${cols.map(c => `<span class="rack-col" style="--rc:${c}"></span>`).join('')}</div>`;
+}
+
+function feltArcHtml(uid, text) {
+  return `<svg class="felt-arc" viewBox="0 0 860 92" aria-hidden="true">
+    <path d="M 38 10 Q 430 112 822 10" fill="none" stroke="rgba(212,168,75,.38)" stroke-width="2"/>
+    <path id="${uid}" d="M 54 18 Q 430 116 806 18" fill="none"/>
+    <text><textPath href="#${uid}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text>
+  </svg>`;
+}
+
+function seatArcStyle(idx, total) {
+  if (total > 6) return '';
+  if (total <= 1) return ' style="--arc-y:18px;--arc-r:0deg"';
+  if (total === 2) {
+    const r = idx === 0 ? 3.5 : -3.5;
+    return ` style="--arc-y:16px;--arc-r:${r}deg"`;
+  }
+  const mid = (total - 1) / 2;
+  const d = (idx - mid) / mid;
+  const arcY = Math.round((1 - d * d) * 44);
+  const rot = (-d * 5.2).toFixed(1);
+  return ` style="--arc-y:${arcY}px;--arc-r:${rot}deg"`;
+}
+
+function splitIntoChips(amount) {
+  let rem = Math.max(0, Math.floor(Number(amount) || 0));
+  const stacks = [];
+  for (const d of CHIP_DENOMS) {
+    const count = Math.floor(rem / d.v);
+    if (count > 0) {
+      stacks.push({ ...d, count });
+      rem -= count * d.v;
+    }
+  }
+  return stacks;
+}
+
+function renderBetChipsHtml(amount, opts = {}) {
+  const valNum = Math.max(0, Number(amount) || 0);
+  const sm = opts.small ? ' sm' : '';
+  const st = opts.status ? ' ' + opts.status : '';
+  if (valNum <= 0) {
+    return `<div class="bet-spot empty-bet${sm}">
+      <div class="bet-ring"></div>
+      <span class="mut">${esc(opts.emptyLabel || 'Placez vos jetons')}</span>
+    </div>`;
+  }
+  const stacks = splitIntoChips(valNum);
+  const popActive = lastChipPop && (Date.now() - lastChipPop.ts < 550) && lastChipPop.key === opts.popKey;
+  const targetDenom = popActive
+    ? (stacks.some(s => s.v === lastChipPop.denom) ? lastChipPop.denom : (stacks[0] && stacks[0].v))
+    : null;
+
+  const cols = stacks.map(stItem => {
+    const shown = Math.min(stItem.count, 5);
+    const h = 21 + (shown - 1) * 4;
+    const discs = Array.from({ length: shown }, (_, idx) => {
+      const isTop = idx === shown - 1;
+      const doPop = isTop && targetDenom === stItem.v;
+      return `<span class="chip-mini ${stItem.cls}${doPop ? ' pop' : ''}" style="bottom:${idx * 4}px">${isTop ? stItem.lbl : ''}</span>`;
+    }).join('');
+    return `<div class="chip-col" style="height:${h}px" title="${stItem.count} × ${stItem.v}">
+      ${discs}
+      ${stItem.count > 5 ? `<span class="chip-mul">×${stItem.count}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  return `<div class="bet-spot${sm}${st}">
+    <div class="chip-stacks">${cols}</div>
+    <div class="bet-total">
+      <span class="bet-num">${fmt(valNum)}</span>
+      ${opts.subLabel ? `<span class="bet-sub">${esc(opts.subLabel)}</span>` : ''}
+    </div>
+  </div>`;
+}
 
 function renderCardHtml(c, flip = false) {
   return `<div class="c-wrap"><div class="c-inner${flip ? ' flip' : ''}"><div class="c-face${c.u === 1 || c.u === 2 ? ' r' : ''}"><span>${R[c.r]}</span><small>${S[c.u]}</small></div><div class="c-back"></div></div></div>`;
@@ -305,12 +576,12 @@ let mpLastPhase = null;
 let mpLastStateSig = '';
 let showLbInGame = false;
 
-// Suivi des animations de cartes & révélation séquentielle du croupier (en ligne)
 let mpSeenCards = { dealer: 0, seats: {} };
 let mpFlipKeys = new Set();
 let mpRevealActive = false;
 let mpDealerShown = 0;
 let mpRevealToken = 0;
+let mpEndGraceUntil = 0;
 
 let seated = [];
 let G = { ph: 'setup' };
@@ -719,6 +990,7 @@ function roomsListHtml() {
 function cleanupOnlineTableSub() {
   mpRevealToken++;
   mpRevealActive = false;
+  mpEndGraceUntil = 0;
   mpLastStateSig = '';
   if (mpChannel && sb) { sb.removeChannel(mpChannel); mpChannel = null; }
   if (mpPollTimer) { clearInterval(mpPollTimer); mpPollTimer = null; }
@@ -742,8 +1014,7 @@ function recordPlayerFlips(seats, animate) {
 }
 
 async function runMpDealerReveal(token, totalDealerCards) {
-  // Attend un bref instant après la dernière action joueur avant de retourner la 2e carte du croupier
-  await sl(650);
+  await sl(750);
   for (let idx = mpDealerShown; idx < totalDealerCards; idx++) {
     if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
     mpDealerShown = idx + 1;
@@ -751,10 +1022,11 @@ async function runMpDealerReveal(token, totalDealerCards) {
     mpFlipKeys.clear();
     mpFlipKeys.add('d:' + idx);
     renderOnlineGame();
-    await sl(820);
+    await sl(1350);
   }
   if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
   mpRevealActive = false;
+  mpEndGraceUntil = Date.now() + 4000;
   renderOnlineGame();
   if (showLbInGame) fetchLeaderboard();
 }
@@ -793,11 +1065,13 @@ function applyMpTableState(tbl, serverNow) {
   if (tbl.phase === 'bet') {
     mpRevealToken++;
     mpRevealActive = false;
+    mpEndGraceUntil = 0;
     mpDealerShown = 0;
     mpSeenCards = { dealer: 0, seats: {} };
   } else if (tbl.phase === 'play') {
     mpRevealToken++;
     mpRevealActive = false;
+    mpEndGraceUntil = 0;
     const animate = prevPhase !== null;
     recordPlayerFlips(seats, animate);
     if (animate) {
@@ -807,7 +1081,6 @@ function applyMpTableState(tbl, serverNow) {
     mpDealerShown = dealer.length;
   } else if (tbl.phase === 'end') {
     if (!sameEnd && (prevPhase === 'play' || prevPhase === 'bet') && dealer.length > 1) {
-      // Révèle d'abord les éventuelles nouvelles cartes des joueurs et la 1re carte du croupier
       recordPlayerFlips(seats, true);
       if (mpSeenCards.dealer === 0 && dealer.length > 0) {
         mpFlipKeys.add('d:0');
@@ -815,14 +1088,15 @@ function applyMpTableState(tbl, serverNow) {
       }
       mpDealerShown = Math.max(1, Math.min(mpSeenCards.dealer, dealer.length - 1));
       mpRevealActive = true;
+      mpEndGraceUntil = 0;
       const token = ++mpRevealToken;
       if (appView === 'online-game') renderOnlineGame();
       runMpDealerReveal(token, dealer.length);
       return;
     } else if (!sameEnd) {
-      // Rejoint une manche déjà terminée ou tous les joueurs ont brûlé
       mpRevealToken++;
       mpRevealActive = false;
+      mpEndGraceUntil = 0;
       recordPlayerFlips(seats, prevPhase !== null);
       mpSeenCards.dealer = dealer.length;
       mpDealerShown = dealer.length;
@@ -996,6 +1270,7 @@ async function onlineReload(inGame) {
 
 async function triggerMpTickIfDue() {
   if (appView !== 'online-game' || !mpTable || !mpTable.phase_deadline || mpTickLock || mpRevealActive) return;
+  if (mpTable.phase === 'end' && Date.now() < mpEndGraceUntil) return;
   const rem = Date.parse(mpTable.phase_deadline) - nowServerMs();
   if (rem > 0) return;
   mpTickLock = true;
@@ -1182,7 +1457,7 @@ function renderOnlineGame() {
   const isMyTurn = ph === 'play' && myIdx >= 0 && t.cur_seat === myIdx;
 
   const remSec = (!mpRevealActive && t.phase_deadline)
-    ? Math.max(0, Math.ceil((Date.parse(t.phase_deadline) - nowServerMs()) / 1000))
+    ? Math.max(0, Math.ceil((Math.max(Date.parse(t.phase_deadline), ph === 'end' ? mpEndGraceUntil : 0) - nowServerMs()) / 1000))
     : null;
 
   const displayPts = s => {
@@ -1202,28 +1477,28 @@ function renderOnlineGame() {
       if (!isMe) {
         if (s.ready) {
           return Number(s.bet) >= 5
-            ? `<div class="mut" style="margin-top:8px"><span class="tag win">Mise : ${fmt(s.bet)}</span></div>`
+            ? renderBetChipsHtml(s.bet, { status: 'confirmed', subLabel: 'confirmée' })
             : `<div class="mut" style="margin-top:8px"><span class="tag push">Passe cette manche</span></div>`;
         }
-        return `<div class="mut" style="margin-top:8px">${pts < 5 ? 'Solde insuffisant' : 'Choisit sa mise…'}</div>`;
+        return renderBetChipsHtml(0, { emptyLabel: pts < 5 ? 'Solde insuffisant' : 'Choisit ses jetons…' });
       }
       if (pts < 5) {
         return `<div class="mut" style="margin-top:6px">Solde insuffisant (< 5)</div>
                 <div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>`;
       }
       if (s.ready) {
-        return `<div class="mut" style="margin-top:8px">
-          ${Number(s.bet) >= 5 ? `<span class="tag win">Mise confirmée : ${fmt(s.bet)}</span>` : '<span class="tag push">Manche passée</span>'}
-        </div>
+        return `${Number(s.bet) >= 5
+          ? renderBetChipsHtml(s.bet, { status: 'confirmed', subLabel: 'confirmée' })
+          : '<div class="mut" style="margin-top:8px"><span class="tag push">Manche passée</span></div>'}
         <div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
       }
-      return `<div class="mut">Mise : <b>${fmt(mpBetDraft)} crédits</b></div>
+      return `${renderBetChipsHtml(mpBetDraft, { popKey: 'mp', emptyLabel: 'Cliquez sur les jetons' })}
         <div class="chips">
-          ${[5, 25, 100, 500].map(v => `<button class="k" data-mp-chip="${v}"${mpBetDraft + v > pts ? ' disabled' : ''}>${v}</button>`).join('')}
+          ${[5, 25, 100, 500].map(v => `<button class="k" data-mp-chip="${v}" aria-label="Ajouter ${v}"${mpBetDraft + v > pts ? ' disabled' : ''}>${v}</button>`).join('')}
           <button class="g" data-mp-chip="0">Effacer</button>
         </div>
         <div class="chips" style="margin-top:8px">
-          <button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer (${fmt(mpBetDraft)})</button>
+          <button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer</button>
           <button class="g" data-mp-bet-pass="1"${mpActionBusy ? ' disabled' : ''}>Passer</button>
         </div>`;
     }
@@ -1238,11 +1513,11 @@ function renderOnlineGame() {
       const v = val(cards);
       const showOutcome = !mpRevealActive && Boolean(h.r);
       return `<div class="h${ph === 'play' && t.cur_seat === i && t.cur_hand === j ? ' cur' : ''}">
+        ${renderBetChipsHtml(h.bet, { small: true, status: showOutcome ? h.r : 'confirmed' })}
         <div class="cards">${cards.map((c, k) => renderCardHtml(c, mpFlipKeys.has(`s:${s.id_key}:${j}:${k}`))).join('')}</div>
         <div class="ht">
           <b>${v.t}</b>
           ${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
-          <span>mise ${fmt(h.bet)}</span>
           ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
           ${showOutcome ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
         </div>
@@ -1273,6 +1548,7 @@ function renderOnlineGame() {
   }
 
   const displayMsg = mpRevealActive ? 'Le croupier joue…' : (t.message || '');
+  const useArc = seats.length <= 6;
 
   $('#app').innerHTML = `
     <div class="topbar">
@@ -1286,26 +1562,30 @@ function renderOnlineGame() {
 
     ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
 
-    <div class="table">
-      <div class="dl">
-        <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
-        <div class="cards">
-          ${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}
-          ${ph === 'play' ? '<div class="c e"></div>' : ''}
+    <div class="table-shell">
+      <div class="table">
+        ${dealerRackHtml()}
+        <div class="dl">
+          <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
+          <div class="cards">
+            ${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}
+            ${ph === 'play' ? '<div class="c e"></div>' : ''}
+          </div>
+        </div>
+        ${feltArcHtml('arc-mp', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
+        <div class="pl${useArc ? ' arc' : ''}">
+          ${seats.map((s, i) => `
+            <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}"${useArc ? seatArcStyle(i, seats.length) : ''}>
+              <div class="nm">
+                <span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>
+                ${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}
+              </div>
+              <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
+              ${seatBody(s, i)}
+            </div>`).join('')}
         </div>
       </div>
-      <div class="print">PolyBlackjack en ligne — Blackjack 3 pour 2 • Le croupier reste sur tous les 17</div>
-      <div class="pl">
-        ${seats.map((s, i) => `
-          <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}">
-            <div class="nm">
-              <span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>
-              ${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}
-            </div>
-            <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
-            ${seatBody(s, i)}
-          </div>`).join('')}
-      </div>
+
       <div class="ctl">
         <div class="msg">
           ${esc(displayMsg)}
@@ -1463,9 +1743,9 @@ function localNxt() {
 async function localDealer() {
   G.ph = 'dealer'; G.msg = 'Le croupier joue…'; renderLocalGame();
   if (G.P.some(p => p.hands.some(h => !h.bust))) {
-    await sl(650); G.D.push(drawLocal()); renderLocalGame(); await sl(850);
+    await sl(750); G.D.push(drawLocal()); renderLocalGame(); await sl(1350);
     while (!(G.D.length === 2 && val(G.D).t === 21) && val(G.D).t < 17) {
-      G.D.push(drawLocal()); renderLocalGame(); await sl(850);
+      G.D.push(drawLocal()); renderLocalGame(); await sl(1350);
     }
   }
   const d = val(G.D).t, bj = G.D.length === 2 && d === 21;
@@ -1494,7 +1774,13 @@ async function localDealer() {
 
 function localAct(d) {
   const a = d.a;
-  if (a === 'bet') { const p = G.P[d.i]; p.bet = +d.v ? Math.min(Math.floor(p.points), p.bet + +d.v) : 0; return renderLocalGame(); }
+  if (a === 'bet') {
+    const p = G.P[d.i];
+    const v = +d.v;
+    p.bet = v ? Math.min(Math.floor(p.points), p.bet + v) : 0;
+    lastChipPop = v ? { key: 'loc:' + d.i, denom: v, ts: Date.now() } : null;
+    return renderLocalGame();
+  }
   if (a === 'deal') return localDeal();
   if (a === 'next') return G.P.some(p => !p.out) ? localRound() : backToLocalLobby();
   if (a === 'lobby') return backToLocalLobby();
@@ -1544,13 +1830,14 @@ const chLocal = c => {
 function renderLocalGame() {
   const ph = G.ph, cu = G.cur, dv = G.D.length ? val(G.D).t : '';
   const hs = (p, i) => !p.hands.length
-    ? `<div class="mut">${p.out ? 'Solde insuffisant' : 'Ne joue pas'}</div>${ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
+    ? `<div class="mut" style="margin-top:8px">${p.out ? 'Solde insuffisant' : 'Ne joue pas'}</div>${ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
     : p.hands.map((h, j) => {
         const v = val(h.c);
         return `<div class="h${cu && cu.p === i && cu.h === j ? ' cur' : ''}">
+          ${renderBetChipsHtml(h.bet, { small: true, status: h.r || 'confirmed' })}
           <div class="cards">${h.c.map(chLocal).join('')}</div>
           <div class="ht">
-            <b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}<span>mise ${fmt(h.bet)}</span>
+            <b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
             ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
             ${h.r ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(h.y - h.bet) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
           </div>
@@ -1558,9 +1845,9 @@ function renderLocalGame() {
       }).join('') + (ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : '');
 
   const bu = (p, i) => p.out
-    ? `<div class="mut">Solde insuffisant (< 5)</div>${p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
-    : `<div class="mut">Mise : <b>${fmt(p.bet)}</b></div>
-       <div class="chips">${[5, 25, 100, 500].map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}"${p.bet + v > p.points ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
+    ? `<div class="mut" style="margin-top:6px">Solde insuffisant (< 5)</div>${p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
+    : `${renderBetChipsHtml(p.bet, { popKey: 'loc:' + i, emptyLabel: 'Cliquez sur les jetons' })}
+       <div class="chips">${[5, 25, 100, 500].map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${v}"${p.bet + v > p.points ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
 
   const p = cu && G.P[cu.p], h = cu && p.hands[cu.h];
   let b = '';
@@ -1572,18 +1859,23 @@ function renderLocalGame() {
          <button data-a="split"${h.c.length === 2 && p.hands.length === 1 && pv(h.c[0]) === pv(h.c[1]) && p.points >= h.bet ? '' : ' disabled'}>Séparer</button>`;
   } else if (ph === 'end') b = `<button data-a="next">${G.P.some(q => !q.out) ? 'Manche suivante' : 'Retour au lobby'}</button>`;
 
+  const useArc = G.P.length <= 6;
+
   $('#app').innerHTML = `
     <div class="topbar">
       <button class="sec" data-a="lobby"${ph === 'bet' || ph === 'end' ? '' : ' disabled'}>← Retour au lobby</button>
       <button class="sec" data-a="toggle-lb">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
     </div>
-    <div class="table">
-      <div class="dl"><div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div><div class="cards">${G.D.map(chLocal).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div></div>
-      <div class="print">PolyBlackjack (Même écran) — Blackjack 3 pour 2 • Le croupier reste sur 17</div>
-      <div class="pl">${G.P.map((q, i) => `<div class="p${cu && cu.p === i ? ' act' : ''}${q.out ? ' out' : ''}">
-        <div class="nm"><span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span></div>
-        <div class="mut">Crédits : <b>${fmt(q.points)}</b></div>${ph === 'bet' ? bu(q, i) : hs(q, i)}
-      </div>`).join('')}</div>
+    <div class="table-shell">
+      <div class="table">
+        ${dealerRackHtml()}
+        <div class="dl"><div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div><div class="cards">${G.D.map(chLocal).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div></div>
+        ${feltArcHtml('arc-loc', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
+        <div class="pl${useArc ? ' arc' : ''}">${G.P.map((q, i) => `<div class="p${cu && cu.p === i ? ' act' : ''}${q.out ? ' out' : ''}"${useArc ? seatArcStyle(i, G.P.length) : ''}>
+          <div class="nm"><span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span></div>
+          <div class="mut">Crédits : <b>${fmt(q.points)}</b></div>${ph === 'bet' ? bu(q, i) : hs(q, i)}
+        </div>`).join('')}</div>
+      </div>
       <div class="ctl"><div class="msg">${G.msg}</div>${b}<div class="mut">Sabot : ${G.shoe.length} cartes</div></div>
     </div>
     ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}
@@ -1628,7 +1920,8 @@ setInterval(() => {
     }
   }
   if (appView === 'online-game' && mpTable && mpTable.phase_deadline && !mpRevealActive) {
-    const remMs = Date.parse(mpTable.phase_deadline) - nowServerMs();
+    const targetMs = Math.max(Date.parse(mpTable.phase_deadline), mpTable.phase === 'end' ? mpEndGraceUntil : 0);
+    const remMs = targetMs - nowServerMs();
     const el = document.querySelector('[data-mp-cd]');
     if (el) el.textContent = '⏱ ' + Math.max(0, Math.ceil(remMs / 1000)) + 's';
     if (remMs <= 0) triggerMpTickIfDue();
@@ -1685,6 +1978,7 @@ $('#app').onclick = e => {
   if (chip && !chip.disabled && myAccount) {
     const v = +chip.dataset.mpChip;
     mpBetDraft = v ? Math.min(Math.floor(myAccount.points), mpBetDraft + v) : 0;
+    lastChipPop = v ? { key: 'mp', denom: v, ts: Date.now() } : null;
     return renderOnlineGame();
   }
   if (e.target.closest('[data-mp-bet-go]')) return onlinePlaceBet(mpBetDraft);
