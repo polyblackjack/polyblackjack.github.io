@@ -448,9 +448,10 @@ details{margin-top:16px;color:var(--mut)}summary{cursor:pointer;font-weight:600;
       <li><strong>Anti-blocage :</strong> 15 secondes pour confirmer sa mise une fois la première mise posée, et 25 secondes pour jouer son tour. En cas d’inactivité, la main reste automatiquement.</li>
       <li><strong>Roue de la fortune (toutes les 24h) :</strong> gagnez 100, 200, 300, 400, 500 ou le <strong>Jackpot de 1 000 crédits</strong>.</li>
       <li>Six jeux de 52 cartes ; le sabot est rebattu quand il reste moins d’un quart des cartes.</li>
-      <li>Le croupier ne reçoit qu’une carte au départ (pas de carte cachée), tire jusqu’à 16 et reste sur tous les 17.</li>
+      <li>Le croupier ne reçoit qu’une carte au départ (pas de carte cachée), tire jusqu’à 16 et reste sur tous les 17. S’il fait blackjack, les mises doublées ou séparées sont perdues aussi ; votre propre blackjack est alors une égalité.</li>
       <li>Blackjack payé 3 pour 2. Mise minimale : 5 crédits.</li>
-      <li><strong>Doubler & Séparer libres :</strong> vous pouvez doubler avec n’importe quelles cartes et séparer n’importe quelles 2 cartes (une fois par manche) tant que votre solde couvre la mise.</li>
+      <li><strong>Doubler :</strong> possible avec n’importe quelles cartes tant que votre solde couvre la mise.</li>
+      <li><strong>Séparer (règles européennes) :</strong> séparez une paire de même valeur, une seule fois ; les as séparés ne reçoivent qu’une carte ; un 21 après séparation n’est pas un blackjack.</li>
     </ul>
   </details>
 </div>
@@ -1645,7 +1646,7 @@ function renderOnlineGame() {
       const pts = Number(mySeat.points);
       const bet = Number(h.bet);
       const canDbl = pts >= bet;
-      const canSplit = cards.length === 2 && mySeat.hands.length === 1 && pts >= bet;
+      const canSplit = cards.length === 2 && mySeat.hands.length === 1 && pv(cards[0]) === pv(cards[1]) && pts >= bet;
       ctlButtons = `
         <button data-mp-act="hit"${mpActionBusy ? ' disabled' : ''}>Tirer</button>
         <button data-mp-act="stand"${mpActionBusy ? ' disabled' : ''}>Rester</button>
@@ -1909,10 +1910,12 @@ function localAct(d) {
   else if (a === 'stand') h.done = 1;
   else if (a === 'dbl') { p.points -= h.bet; h.bet *= 2; h.c.push(drawLocal()); h.done = 1; syncLocalPlayer(p); }
   else if (a === 'split') {
+    if (h.c.length !== 2 || p.hands.length !== 1 || pv(h.c[0]) !== pv(h.c[1]) || p.points < h.bet) return;
     p.points -= h.bet;
     const n = { c: [h.c.pop()], bet: h.bet };
     h.c.push(drawLocal()); n.c.push(drawLocal());
     p.hands.splice(G.cur.h + 1, 0, n);
+    if (!h.c[0].r) h.done = n.done = 1;
     syncLocalPlayer(p);
   }
   p.hands.forEach(x => { const v = val(x.c).t; if (v > 21) x.bust = x.done = 1; else if (v === 21) x.done = 1; });
@@ -1981,7 +1984,7 @@ function renderLocalGame() {
   else if (ph === 'play') {
     b = `<button data-a="hit">Tirer</button><button data-a="stand">Rester</button>
          <button data-a="dbl"${p.points >= h.bet ? '' : ' disabled'}>Doubler</button>
-         <button data-a="split"${h.c.length === 2 && p.hands.length === 1 && p.points >= h.bet ? '' : ' disabled'}>Séparer</button>`;
+         <button data-a="split"${h.c.length === 2 && p.hands.length === 1 && pv(h.c[0]) === pv(h.c[1]) && p.points >= h.bet ? '' : ' disabled'}>Séparer</button>`;
   } else if (ph === 'end') b = `<button data-a="next">${G.P.some(q => !q.out) ? 'Manche suivante' : 'Retour au lobby'}</button>`;
 
   const useArc = G.P.length <= 6;
