@@ -91,7 +91,6 @@ button.k{width:42px;height:42px;padding:0;border-radius:50%;border:3px dashed #f
 .divider{border:0;border-top:1px solid var(--line);margin:14px 0}
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .topbar-mid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
-.code-pill{font-family:ui-monospace,monospace;font-size:13px;padding:4px 9px;border-radius:8px;background:var(--panel);border:1px solid var(--line);letter-spacing:.08em}
 .table{background:radial-gradient(ellipse at 50% 0,#17805a,#0b4d34 70%);border:7px solid #3b2314;border-radius:28px;padding:16px;color:#fff;box-shadow:0 8px 30px #0005}
 .dl{text-align:center}.dl .cards{justify-content:center}
 .lab{font-weight:700;font-size:17px}
@@ -159,7 +158,7 @@ details{margin-top:16px;color:var(--mut)}summary{cursor:pointer;font-weight:600;
   <details>
     <summary>Règles de la table, multijoueur et roue 24h</summary>
     <ul>
-      <li><strong>Tables en ligne :</strong> connectez votre compte et asseyez-vous à une table publique ou créez une table privée (code à 4 caractères). Si une manche est en cours, vous jouez automatiquement dès la suivante.</li>
+      <li><strong>Tables en ligne :</strong> connectez votre compte et rejoignez une table en cours ou créez votre propre table. Si une manche est en cours, vous jouez automatiquement dès la suivante.</li>
       <li><strong>Anti-blocage :</strong> 15 secondes pour confirmer sa mise une fois la première mise posée, et 25 secondes pour jouer son tour. En cas d’inactivité, la main reste automatiquement.</li>
       <li><strong>Roue de la fortune (toutes les 24h) :</strong> gagnez 100, 200, 300, 400, 500 ou le <strong>Jackpot de 1 000 crédits</strong>.</li>
       <li>Six jeux de 52 cartes ; le sabot est rebattu quand il reste moins d’un quart des cartes.</li>
@@ -263,10 +262,8 @@ let authTab = 'login';
 let authNotice = null;
 let authBusy = false;
 
-// Compte principal connecté (mode en ligne)
-let myAccount = null; // { name, accountKey, pinHash, category, lastWheelAt, points }
+let myAccount = null;
 
-// Lobby et partie en ligne
 let onlineRooms = [];
 let onlineRoomsLoaded = false;
 let onlineNotice = null;
@@ -279,21 +276,18 @@ let mpBetDraft = 25;
 let mpLastPhase = null;
 let showLbInGame = false;
 
-// Mode même écran (local)
 let seated = [];
 let G = { ph: 'setup' };
 let syncQueue = Promise.resolve();
 
-// Classements
 let selectedLbCat = 'ALL';
 let leaderboardData = [];
 let leaderboardLoaded = false;
 let leaderboardError = null;
 
-// Roue 24h
 let wheelState = {
   open: false,
-  target: null, // { mode: 'online' } | { mode: 'local', idx: number }
+  target: null,
   spinning: false,
   angle: 0,
   resultText: '',
@@ -650,7 +644,7 @@ async function fetchOnlineRooms() {
   if (!sb) return;
   const { data, error } = await sb.rpc('mp_list_tables');
   if (error) {
-    onlineNotice = { type: 'err', text: 'Impossible de charger les tables en ligne. Vérifiez que le script SQL multijoueur a été exécuté.' };
+    onlineNotice = { type: 'err', text: 'Impossible de charger les tables en cours. Vérifiez que le script SQL multijoueur a été exécuté.' };
   } else {
     onlineRoomsLoaded = true;
     onlineRooms = data || [];
@@ -663,7 +657,7 @@ async function fetchOnlineRooms() {
 
 function roomsListHtml() {
   if (!onlineRoomsLoaded) return '<p class="empty">Chargement des tables en cours…</p>';
-  if (!onlineRooms.length) return '<p class="empty">Aucune table publique ouverte pour le moment.</p>';
+  if (!onlineRooms.length) return '<p class="empty">Aucune table ouverte pour le moment. Créez-en une ci-dessous !</p>';
   return `<div class="room-list">${onlineRooms.map(r => {
     const full = r.player_count >= r.max_seats;
     const statusLabel = r.player_count === 0 ? 'Libre'
@@ -698,12 +692,10 @@ function applyMpTableState(tbl, serverNow) {
   mpTable = tbl;
   mpLastPhase = tbl.phase;
 
-  // Synchronise le solde du joueur connecté
   if (myAccount && Array.isArray(tbl.seats)) {
     const me = tbl.seats.find(s => s.id_key === myAccount.accountKey);
     if (me) {
       myAccount.points = Number(me.points);
-      // Initialise le brouillon de mise à l'entrée en phase de mise
       if (prevPhase !== 'bet' && tbl.phase === 'bet') {
         const pref = Number(me.last_bet || 25);
         mpBetDraft = me.points >= 5 ? Math.min(pref, Math.floor(me.points)) : 0;
@@ -731,7 +723,6 @@ function subscribeToOnlineTable(tableId) {
       if (status === 'SUBSCRIBED') setDbStatus(true, 'Temps réel actif');
     });
 
-  // Filet de sécurité si le réseau mobile coupe momentanément le WebSocket
   mpPollTimer = setInterval(async () => {
     if (appView !== 'online-game' || !mpTable) return;
     const { data } = await sb.rpc('mp_get_table', { p_table_id: mpTable.id });
@@ -765,7 +756,7 @@ async function joinOnlineTable(tableId) {
   subscribeToOnlineTable(data.table.id);
 }
 
-async function createOnlineTable(nameRaw, isPublic) {
+async function createOnlineTable(nameRaw) {
   if (!sb || !myAccount) {
     onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte pour créer une table.' };
     return renderOnlineLobby();
@@ -773,7 +764,7 @@ async function createOnlineTable(nameRaw, isPublic) {
   onlineNotice = null;
   const { data, error } = await sb.rpc('mp_create_table', {
     p_name: nameRaw,
-    p_is_public: isPublic,
+    p_is_public: true,
     p_id_key: myAccount.accountKey,
     p_pin_hash: myAccount.pinHash
   });
@@ -902,7 +893,7 @@ function renderAuthFormHtml(includeGuest) {
     formHtml = `<form id="authForm" autocomplete="off">
       <div class="field">
         <label for="f-id">Identifiant (ID)</label>
-        <input id="f-id" name="id" maxlength="20" placeholder="ex : alex_42" required>
+        <input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required>
       </div>
       <div class="field">
         <label for="f-pin">Code à 6 chiffres</label>
@@ -914,7 +905,7 @@ function renderAuthFormHtml(includeGuest) {
     formHtml = `<form id="authForm" autocomplete="off">
       <div class="field">
         <label for="f-id">Choisir un identifiant (ID)</label>
-        <input id="f-id" name="id" maxlength="20" placeholder="ex : marie2026" required>
+        <input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required>
         <small>2 à 20 caractères : lettres, chiffres, point, tiret ou underscore.</small>
       </div>
       <div class="field">
@@ -1007,33 +998,18 @@ function renderOnlineLobby() {
 
       <section class="panel">
         <div class="panel-head">
-          <h2>Tables en ligne</h2>
+          <h2>Tables en cours</h2>
           <button type="button" class="sec" data-refresh-rooms="1">Actualiser</button>
         </div>
-        ${!myAccount ? '<p class="empty">Connectez-vous ou créez un compte à gauche pour vous asseoir à une table.</p>' : ''}
+        ${!myAccount ? '<p class="empty">Connectez-vous ou créez un compte à gauche pour rejoindre ou créer une table.</p>' : ''}
         ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
         <div id="rooms-box">${roomsListHtml()}</div>
 
         <hr class="divider">
-        <h3>Rejoindre par code privé</h3>
-        <form id="joinCodeForm" class="row" autocomplete="off">
-          <input name="code" maxlength="12" placeholder="Code de la table (ex : a7k9)" style="text-transform:uppercase" required>
-          <button type="submit"${myAccount ? '' : ' disabled'}>Rejoindre</button>
-        </form>
-
-        <hr class="divider">
         <h3>Créer une nouvelle table</h3>
-        <form id="createRoomForm" autocomplete="off">
-          <div class="field">
-            <input name="name" maxlength="28" placeholder="Nom de la table (ex : Table SI)">
-          </div>
-          <div class="row">
-            <select name="vis">
-              <option value="public" selected>Publique (visible par tous)</option>
-              <option value="private">Privée (accès par code)</option>
-            </select>
-            <button type="submit"${myAccount ? '' : ' disabled'}>Créer</button>
-          </div>
+        <form id="createRoomForm" class="row" autocomplete="off">
+          <input name="name" maxlength="28" placeholder="Nom de la table (ex : Table SI)">
+          <button type="submit"${myAccount ? '' : ' disabled'}>Créer</button>
         </form>
       </section>
     </div>
@@ -1053,19 +1029,11 @@ function renderOnlineLobby() {
       else handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'online');
     };
   }
-  const jcf = $('#joinCodeForm');
-  if (jcf) {
-    jcf.onsubmit = e => {
-      e.preventDefault();
-      joinOnlineTable(new FormData(jcf).get('code') || '');
-    };
-  }
   const crf = $('#createRoomForm');
   if (crf) {
     crf.onsubmit = e => {
       e.preventDefault();
-      const fd = new FormData(crf);
-      createOnlineTable(fd.get('name') || '', fd.get('vis') === 'public');
+      createOnlineTable(new FormData(crf).get('name') || '');
     };
   }
 }
@@ -1169,7 +1137,6 @@ function renderOnlineGame() {
       <button class="sec" data-mp-leave="1">← Quitter la table</button>
       <div class="topbar-mid">
         <span>${esc(t.name)}</span>
-        <span class="code-pill" title="Code d’invitation">Code : ${esc(t.id.toUpperCase())}</span>
         <span class="badge acc">${seats.length}/${t.max_seats} joueurs</span>
       </div>
       <button class="sec" data-mp-toggle-lb="1">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
@@ -1209,7 +1176,7 @@ function renderOnlineGame() {
 }
 
 /* ============================================================
-   MODE MÊME ÉCRAN (LOCAL) — CONSERVÉ INTÉGRALEMENT
+   MODE MÊME ÉCRAN (LOCAL)
    ============================================================ */
 function syncLocalPlayer(p, deltaStats = null) {
   if (!sb || !p.accountKey || !p.pinHash) return;
@@ -1486,16 +1453,13 @@ function renderCurrentView() {
   else if (appView === 'local-game') renderLocalGame();
 }
 
-// Compteurs 1s (roue 24h + chrono de table en ligne)
 setInterval(() => {
-  // Roue 24h en ligne
   const onWh = document.querySelector('[data-wheel-online]');
   if (onWh && myAccount) {
     const rem = wheelRemainingMs(myAccount.lastWheelAt);
     onWh.classList.toggle('cd', rem > 0);
     onWh.textContent = rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h';
   }
-  // Roue 24h locale
   document.querySelectorAll('[data-wheel-seat]').forEach(btn => {
     const p = seated[+btn.dataset.wheelSeat];
     if (!p || !p.accountKey) return;
@@ -1503,7 +1467,6 @@ setInterval(() => {
     btn.classList.toggle('cd', rem > 0);
     btn.textContent = rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h';
   });
-  // Modale roue
   const modalCd = document.querySelector('[data-wheel-modal-cd]');
   if (modalCd && wheelState.open && !wheelState.spinning) {
     const p = getWheelAccount();
@@ -1513,7 +1476,6 @@ setInterval(() => {
       else renderWheelModal();
     }
   }
-  // Chrono table multijoueur
   if (appView === 'online-game' && mpTable && mpTable.phase_deadline) {
     const remMs = Date.parse(mpTable.phase_deadline) - nowServerMs();
     const el = document.querySelector('[data-mp-cd]');
@@ -1522,7 +1484,6 @@ setInterval(() => {
   }
 }, 1000);
 
-// Rafraîchit la liste des tables publiques toutes les 6s dans le lobby en ligne
 setInterval(() => {
   if (appView === 'online-lobby') fetchOnlineRooms();
 }, 6000);
@@ -1581,7 +1542,6 @@ $('#app').onclick = e => {
   const mpAct = e.target.closest('[data-mp-act]');
   if (mpAct && !mpAct.disabled) return onlineAction(mpAct.dataset.mpAct);
 
-  // Actions lobby local
   const rem = e.target.closest('[data-remove-seat]');
   if (rem) { seated.splice(+rem.dataset.removeSeat, 1); authNotice = null; return renderLocalLobby(); }
   const rel = e.target.closest('[data-reload-seat]');
@@ -1604,7 +1564,6 @@ $('#app').onclick = e => {
     return;
   }
 
-  // Classements
   const lbCat = e.target.closest('[data-lb-cat]');
   if (lbCat) {
     selectedLbCat = lbCat.dataset.lbCat;
@@ -1615,12 +1574,10 @@ $('#app').onclick = e => {
   }
   if (e.target.closest('[data-refresh-lb]')) return fetchLeaderboard();
 
-  // Actions jeu local
   const b = e.target.closest('[data-a]');
   if (b && !b.disabled) localAct(b.dataset);
 };
 
-// Quitte proprement si l'utilisateur ferme l'onglet (en mode local ou en ligne)
 renderOnlineLobby();
 fetchOnlineRooms();
 fetchLeaderboard();
