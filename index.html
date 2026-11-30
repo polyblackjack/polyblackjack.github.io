@@ -14,7 +14,7 @@
   --mut:#51615a;
   --panel:#fbfcfb;
   --line:#c5cfca;
-  --gold:#d4a84b;
+  --gold:#009fe3;
   --red:#c0392b;
   --green:#1e874b;
 }
@@ -38,7 +38,7 @@ h1{font:700 clamp(28px,5vw,42px)/1.1 Georgia,serif;margin:6px 0 4px}
 .status.warn{color:var(--red);border-color:#c0392b66}
 .mode-bar{display:flex;gap:8px;margin-bottom:16px;background:var(--panel);padding:5px;border-radius:14px;border:1px solid var(--line);max-width:460px}
 .mode-bar button{flex:1;background:transparent;color:var(--mut);padding:9px 12px;font-size:14px;border-radius:10px}
-.mode-bar button.on{background:var(--gold);color:#251b06}
+.mode-bar button.on{background:var(--gold);color:#fff}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:1fr}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
@@ -48,21 +48,21 @@ h1{font:700 clamp(28px,5vw,42px)/1.1 Georgia,serif;margin:6px 0 4px}
 .panel-head h2{margin:0}
 .tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .tabs button{flex:1;background:transparent;color:var(--mut);padding:8px 10px;font-size:14px;border-radius:8px}
-.tabs button.on{background:var(--gold);color:#251b06}
+.tabs button.on{background:var(--gold);color:#fff}
 .cat-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .cat-tabs button{background:var(--bg);color:var(--mut);border:1px solid var(--line);padding:6px 11px;font-size:13px;border-radius:99px}
-.cat-tabs button.on{background:var(--gold);color:#251b06;border-color:var(--gold)}
+.cat-tabs button.on{background:var(--gold);color:#fff;border-color:var(--gold)}
 .field{display:flex;flex-direction:column;gap:5px;margin:10px 0}
 .field label{font-size:14px;font-weight:600;color:var(--ink)}
 .field small{font-size:12px;color:var(--mut)}
 .row{display:flex;gap:8px;align-items:center}
 .row > input{flex:1}
 input,select{font:inherit;padding:9px 11px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;width:100%}
-button{font:600 15px system-ui,sans-serif;padding:10px 16px;border:0;border-radius:10px;background:var(--gold);color:#251b06;cursor:pointer;transition:opacity .15s}
+button{font:600 15px system-ui,sans-serif;padding:10px 16px;border:0;border-radius:10px;background:var(--gold);color:#fff;cursor:pointer;transition:opacity .15s}
 button:disabled{opacity:.35;cursor:not-allowed}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px #0b6}
 button.sec{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:7px 12px;font-size:13px}
-button.wheel-btn{background:linear-gradient(135deg,#e5b953,#c48c25);color:#251b06;padding:6px 11px;font-size:13px}
+button.wheel-btn{background:linear-gradient(135deg,#1db2f0,#007db3);color:#fff;padding:6px 11px;font-size:13px}
 button.wheel-btn.cd{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 button.danger{background:#c0392b22;color:var(--red);border:1px solid #c0392b55;padding:6px 10px;font-size:13px}
 button.g{background:#ffffff26;color:#fff;padding:6px 10px;font-size:13px}
@@ -81,7 +81,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .cat-fix select{padding:4px 8px;font-size:13px;width:auto}
 .cat-fix button{padding:5px 9px;font-size:12px}
 .badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
-.badge.acc{background:#d4a84b33;color:var(--ink);border:1px solid #d4a84b88}
+.badge.acc{background:#009fe329;color:var(--ink);border:1px solid #009fe388}
 .badge.cat{background:#1f5fa826;color:var(--ink);border:1px solid #1f5fa866}
 .badge.live{background:#1e874b26;color:var(--green);border:1px solid #1e874b66}
 .badge.gst{background:var(--line);color:var(--mut)}
@@ -103,7 +103,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
   padding:14px 24px 86px;
   color:#fff;
   box-shadow:
-    inset 0 0 0 2px #d4a84b7a,
+    inset 0 0 0 2px #009fe399,
     inset 0 12px 36px rgba(0,0,0,.48),
     0 16px 40px rgba(0,0,0,.45);
   overflow:hidden;
@@ -113,7 +113,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
   position:absolute;
   inset:12px 18px 26px;
   border-radius:26px 26px 50% 50% / 26px 26px 150px 150px;
-  border:1.5px solid rgba(212,168,75,.28);
+  border:1.5px solid rgba(0,159,227,.38);
   pointer-events:none;
 }
 .dealer-rack{
@@ -126,7 +126,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
   padding:5px 12px;
   border-radius:10px;
   background:linear-gradient(#1f120b,#311d11);
-  border:1px solid #d4a84b66;
+  border:1px solid #009fe380;
   box-shadow:inset 0 2px 6px #000a,0 2px 6px #0005;
 }
 .rack-col{
@@ -149,7 +149,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
   z-index:1;
 }
 .felt-arc text{
-  fill:#e8c468cc;
+  fill:#7cd4f8dd;
   font:italic 700 13px Georgia,serif;
   letter-spacing:.1em;
 }
@@ -194,10 +194,10 @@ button.k:active:not(:disabled){transform:scale(.92)}
   transition:border-color .2s,box-shadow .2s;
 }
 .p.me-seat{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.32)}
-.p.act{border-color:var(--gold);box-shadow:0 0 0 3px #d4a84b55}
+.p.act{border-color:var(--gold);box-shadow:0 0 0 3px #009fe366}
 .p.out{opacity:.55}
 .nm{font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px}
-.nm .badge.acc{background:#d4a84b44;color:#fff;border-color:#d4a84b99}
+.nm .badge.acc{background:#009fe344;color:#fff;border-color:#009fe3aa}
 .nm .badge.gst{background:#ffffff22;color:#ffffffcc}
 .mut{font-size:13px;opacity:.88}
 .cards{display:flex;flex-wrap:wrap;gap:5px;min-height:56px;margin-top:6px}
@@ -212,16 +212,16 @@ button.k:active:not(:disabled){transform:scale(.92)}
   padding:8px 11px 7px;
   border-radius:999px;
   background:radial-gradient(ellipse at 50% 65%,rgba(0,0,0,.18),rgba(0,0,0,.4));
-  border:2px dashed #d4a84b99;
+  border:2px dashed #009fe3aa;
   min-height:46px;
 }
 .bet-spot.sm{margin-top:6px;padding:6px 10px 5px;min-height:38px}
 .bet-spot.empty-bet{align-items:center;justify-content:flex-start;border-color:#ffffff36;background:#0000001f}
-.bet-spot.confirmed{border-style:solid;border-color:#e2b548bb;box-shadow:inset 0 0 10px #d4a84b22}
+.bet-spot.confirmed{border-style:solid;border-color:#009fe3cc;box-shadow:inset 0 0 10px #009fe32a}
 .bet-spot.win{border-style:solid;border-color:#2e9e5b;background:radial-gradient(ellipse at 50% 70%,#2e9e5b3f,#0000003d);box-shadow:0 0 12px #2e9e5b55}
 .bet-spot.lose{border-style:dashed;border-color:#ffffff2b;opacity:.45}
 .bet-spot.push{border-style:solid;border-color:#9aa79f88}
-.bet-ring{width:28px;height:22px;border-radius:50%;border:2px dashed #d4a84b88;flex-shrink:0}
+.bet-ring{width:28px;height:22px;border-radius:50%;border:2px dashed #009fe399;flex-shrink:0}
 .chip-stacks{display:flex;flex-wrap:wrap;align-items:flex-end;gap:5px;padding-top:4px}
 .chip-col{position:relative;width:28px;flex-shrink:0}
 .chip-mini{
@@ -240,7 +240,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
   box-shadow:0 3px 0 rgba(0,0,0,.52),inset 0 1px 1px rgba(255,255,255,.35);
   user-select:none;
 }
-.chip-mini.d1000{background:radial-gradient(circle at 35% 30%,#f1cb69,#b9841b);color:#251b06;border-color:#fff5cc}
+.chip-mini.d1000{background:radial-gradient(circle at 35% 30%,#38bdf8,#007db3);color:#fff;border-color:#d8f3ff}
 .chip-mini.d500{background:radial-gradient(circle at 35% 30%,#8a43b0,#552270)}
 .chip-mini.d100{background:radial-gradient(circle at 35% 30%,#383838,#111)}
 .chip-mini.d25{background:radial-gradient(circle at 35% 30%,#2d79cf,#16457d)}
@@ -261,13 +261,13 @@ button.k:active:not(:disabled){transform:scale(.92)}
   padding:1px 4px;
   border-radius:99px;
   background:#141c18;
-  color:#ffe399;
+  color:#8ee0ff;
   border:1px solid var(--gold);
   line-height:1.2;
   z-index:3;
 }
 .bet-total{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;flex-shrink:0}
-.bet-num{font-weight:800;font-size:14px;color:#ffe6a1;font-variant-numeric:tabular-nums}
+.bet-num{font-weight:800;font-size:14px;color:#8ee0ff;font-variant-numeric:tabular-nums}
 .bet-sub{font-size:10.5px;opacity:.82}
 
 /* --- Cartes & Animation 3D de retournement (~1.15s) --- */
@@ -292,7 +292,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
 }
 .c-back::after{
   content:'♦';
-  color:#e2b548;
+  color:#009fe3;
   font-size:15px;
   line-height:1;
   text-shadow:0 1px 2px #0009;
@@ -317,13 +317,13 @@ button.k:active:not(:disabled){transform:scale(.92)}
   color:#fff;
   background:rgba(13,44,32,.94);
   backdrop-filter:blur(6px);
-  border:2px solid #d4a84b99;
+  border:2px solid #009fe3aa;
   border-radius:20px;
   box-shadow:0 10px 28px rgba(0,0,0,.45);
   z-index:10;
 }
 .msg{font-weight:600;margin-bottom:8px}.ctl button{margin:3px}
-.cd-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:#0005;color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums}
+.cd-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:#0005;color:#7cd4f8;font-size:13px;font-variant-numeric:tabular-nums}
 .lb-wrap{overflow-x:auto}
 table.lb{width:100%;border-collapse:collapse;font-size:14px}
 table.lb th,table.lb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -343,7 +343,7 @@ details{margin-top:16px;color:var(--mut)}summary{cursor:pointer;font-weight:600;
 .wheel-svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 16px #0006);will-change:transform}
 .wheel-res{min-height:42px;display:flex;align-items:center;justify-content:center;margin:10px 0}
 .wheel-win{padding:8px 14px;border-radius:12px;font-weight:700;font-size:16px;background:#1e874b22;color:var(--green);border:1px solid #1e874b66}
-.wheel-win.jackpot{background:#d4a84b33;color:#b88212;border-color:var(--gold);font-size:18px}
+.wheel-win.jackpot{background:#009fe326;color:#007db3;border-color:var(--gold);font-size:18px}
 .wheel-act{display:flex;gap:8px;justify-content:center;margin-top:8px}
 .wheel-legend{font-size:12px;color:var(--mut);margin-top:10px}
 </style>
@@ -387,7 +387,7 @@ const WHEEL_SLICES = [
   { val: 300,  label: '300',    color: '#6b3694', text: '#fff' },
   { val: 400,  label: '400',    color: '#c46a18', text: '#fff' },
   { val: 500,  label: '500',    color: '#b8322c', text: '#fff' },
-  { val: 1000, label: '★ 1000', color: '#e2b548', text: '#241904' }
+  { val: 1000, label: '★ 1000', color: '#009fe3', text: '#fff' }
 ];
 const CHIP_DENOMS = [
   { v: 1000, cls: 'd1000', lbl: '1k' },
@@ -418,13 +418,13 @@ const val = h => {
 let lastChipPop = null;
 
 function dealerRackHtml() {
-  const cols = ['#b3282d','#b3282d','#1f5fa8','#1f5fa8','#1d1d1d','#1d1d1d','#6b2f8a','#d4a84b'];
+  const cols = ['#b3282d','#b3282d','#1f5fa8','#1f5fa8','#1d1d1d','#1d1d1d','#6b2f8a','#009fe3'];
   return `<div class="dealer-rack" aria-hidden="true">${cols.map(c => `<span class="rack-col" style="--rc:${c}"></span>`).join('')}</div>`;
 }
 
 function feltArcHtml(uid, text) {
   return `<svg class="felt-arc" viewBox="0 0 860 92" aria-hidden="true">
-    <path d="M 38 10 Q 430 112 822 10" fill="none" stroke="rgba(212,168,75,.38)" stroke-width="2"/>
+    <path d="M 38 10 Q 430 112 822 10" fill="none" stroke="rgba(0,159,227,.45)" stroke-width="2"/>
     <path id="${uid}" d="M 54 18 Q 430 116 806 18" fill="none"/>
     <text><textPath href="#${uid}" startOffset="50%" text-anchor="middle">${esc(text)}</textPath></text>
   </svg>`;
@@ -813,14 +813,14 @@ function buildWheelSvg(angle) {
 
   const pegs = Array.from({ length: 12 }, (_, i) => {
     const a = (i * 30) * Math.PI / 180;
-    return `<circle cx="${(104 * Math.cos(a)).toFixed(1)}" cy="${(104 * Math.sin(a)).toFixed(1)}" r="2.6" fill="${i % 2 ? '#fff' : '#ffe89c'}"/>`;
+    return `<circle cx="${(104 * Math.cos(a)).toFixed(1)}" cy="${(104 * Math.sin(a)).toFixed(1)}" r="2.6" fill="${i % 2 ? '#fff' : '#7cd4f8'}"/>`;
   }).join('');
 
   return `<svg id="wheel-svg" class="wheel-svg" viewBox="-112 -112 224 224" style="transform:rotate(${angle}deg)">
-    <circle cx="0" cy="0" r="109" fill="#3b2314" stroke="#d4a84b" stroke-width="3"/>
+    <circle cx="0" cy="0" r="109" fill="#3b2314" stroke="#009fe3" stroke-width="3"/>
     ${pegs}${slices}
-    <circle cx="0" cy="0" r="19" fill="#fbfcfb" stroke="#d4a84b" stroke-width="4"/>
-    <text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="#251b06">24h</text>
+    <circle cx="0" cy="0" r="19" fill="#fbfcfb" stroke="#009fe3" stroke-width="4"/>
+    <text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="#004875">24h</text>
   </svg>`;
 }
 
