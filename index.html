@@ -104,12 +104,36 @@ button.k{width:42px;height:42px;padding:0;border-radius:50%;border:3px dashed #f
 .nm .badge.acc{background:#d4a84b44;color:#fff;border-color:#d4a84b99}
 .nm .badge.gst{background:#ffffff22;color:#ffffffcc}
 .mut{font-size:13px;opacity:.88}
-.cards{display:flex;flex-wrap:wrap;gap:4px;min-height:56px;margin-top:4px}
-.c{width:38px;height:54px;border-radius:6px;background:#fffdf6;color:#1b1b1b;font:700 15px/1 Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 1px 3px #0007}
-.c.r{color:var(--red)}.c small{font-size:17px}
-.c.e{background:none;border:2px dashed #fff5;box-shadow:none}
-.c.n{animation:in .3s ease-out}@keyframes in{from{transform:translateY(-18px) scale(.9);opacity:0}}
-@media(prefers-reduced-motion:reduce){.c.n{animation:none}}
+.cards{display:flex;flex-wrap:wrap;gap:5px;min-height:56px;margin-top:4px}
+
+/* --- Cartes & Animation 3D de retournement --- */
+.c-wrap{width:38px;height:54px;perspective:650px;display:inline-block}
+.c-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.c-inner.flip{animation:cardFlip .62s cubic-bezier(.2,.85,.3,1) both}
+@keyframes cardFlip{
+  0%{transform:translateY(-16px) scale(.88) rotateY(180deg);opacity:.45}
+  38%{transform:translateY(-5px) scale(1.06) rotateY(102deg);opacity:1}
+  100%{transform:translateY(0) scale(1) rotateY(0deg);opacity:1}
+}
+.c-face,.c-back{position:absolute;inset:0;border-radius:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 5px #0007}
+.c-face{background:#fffdf6;color:#1b1b1b;font:700 15px/1 Georgia,serif;transform:rotateY(0deg)}
+.c-face.r{color:var(--red)}
+.c-face small{font-size:17px}
+.c-back{
+  background:repeating-linear-gradient(135deg,#183654,#183654 4px,#234d76 4px,#234d76 8px);
+  border:2px solid #fffdf6;
+  transform:rotateY(180deg);
+}
+.c-back::after{
+  content:'♦';
+  color:#e2b548;
+  font-size:15px;
+  line-height:1;
+  text-shadow:0 1px 2px #0009;
+}
+.c.e{width:38px;height:54px;border-radius:6px;background:none;border:2px dashed #fff5;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.c-inner.flip{animation:none}}
+
 .h{margin-top:6px;padding:4px;border-radius:8px}.h.cur{background:#ffffff1f}
 .ht{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
@@ -201,6 +225,10 @@ const val = h => {
   return { t, soft: a > 0 };
 };
 
+function renderCardHtml(c, flip = false) {
+  return `<div class="c-wrap"><div class="c-inner${flip ? ' flip' : ''}"><div class="c-face${c.u === 1 || c.u === 2 ? ' r' : ''}"><span>${R[c.r]}</span><small>${S[c.u]}</small></div><div class="c-back"></div></div></div>`;
+}
+
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
 let serverTimeOffset = 0;
@@ -257,7 +285,7 @@ const validatePin = pin => /^\d{6}$/.test(pin);
 /* ============================================================
    ÉTAT GLOBAL (MODE EN LIGNE + MODE LOCAL + CLASSEMENTS)
    ============================================================ */
-let appView = 'online-lobby'; // 'online-lobby' | 'online-game' | 'local-lobby' | 'local-game'
+let appView = 'online-lobby';
 let authTab = 'login';
 let authNotice = null;
 let authBusy = false;
@@ -274,7 +302,15 @@ let mpTickLock = false;
 let mpActionBusy = false;
 let mpBetDraft = 25;
 let mpLastPhase = null;
+let mpLastStateSig = '';
 let showLbInGame = false;
+
+// Suivi des animations de cartes & révélation séquentielle du croupier (en ligne)
+let mpSeenCards = { dealer: 0, seats: {} };
+let mpFlipKeys = new Set();
+let mpRevealActive = false;
+let mpDealerShown = 0;
+let mpRevealToken = 0;
 
 let seated = [];
 let G = { ph: 'setup' };
@@ -482,7 +518,7 @@ async function handleAssignCategory(accObj, category) {
 }
 
 /* ============================================================
-   ROUE DE LA FORTUNE 24H (COMPATIBLE EN LIGNE & LOCAL)
+   ROUE DE LA FORTUNE 24H
    ============================================================ */
 function getWheelAccount() {
   if (!wheelState.target) return null;
@@ -638,13 +674,13 @@ async function spinWheel() {
 }
 
 /* ============================================================
-   MULTIJOUEUR EN LIGNE (LOBBY + TEMPS RÉEL + TABLE)
+   MULTIJOUEUR EN LIGNE (LOBBY + TEMPS RÉEL + RÉVÉLATION 1 PAR 1)
    ============================================================ */
 async function fetchOnlineRooms() {
   if (!sb) return;
   const { data, error } = await sb.rpc('mp_list_tables');
   if (error) {
-    onlineNotice = { type: 'err', text: 'Impossible de charger les tables en cours. Vérifiez que le script SQL multijoueur a été exécuté.' };
+    onlineNotice = { type: 'err', text: 'Impossible de charger les tables en cours.' };
   } else {
     onlineRoomsLoaded = true;
     onlineRooms = data || [];
@@ -681,19 +717,66 @@ function roomsListHtml() {
 }
 
 function cleanupOnlineTableSub() {
+  mpRevealToken++;
+  mpRevealActive = false;
+  mpLastStateSig = '';
   if (mpChannel && sb) { sb.removeChannel(mpChannel); mpChannel = null; }
   if (mpPollTimer) { clearInterval(mpPollTimer); mpPollTimer = null; }
+}
+
+function recordPlayerFlips(seats, animate) {
+  const nextSeats = {};
+  for (const s of seats) {
+    const hands = Array.isArray(s.hands) ? s.hands : [];
+    hands.forEach((h, j) => {
+      const cards = Array.isArray(h.c) ? h.c : [];
+      const key = `${s.id_key}:${j}`;
+      const prev = mpSeenCards.seats[key] || 0;
+      if (animate) {
+        for (let k = prev; k < cards.length; k++) mpFlipKeys.add(`s:${s.id_key}:${j}:${k}`);
+      }
+      nextSeats[key] = cards.length;
+    });
+  }
+  mpSeenCards.seats = nextSeats;
+}
+
+async function runMpDealerReveal(token, totalDealerCards) {
+  // Attend un bref instant après la dernière action joueur avant de retourner la 2e carte du croupier
+  await sl(650);
+  for (let idx = mpDealerShown; idx < totalDealerCards; idx++) {
+    if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
+    mpDealerShown = idx + 1;
+    mpSeenCards.dealer = mpDealerShown;
+    mpFlipKeys.clear();
+    mpFlipKeys.add('d:' + idx);
+    renderOnlineGame();
+    await sl(820);
+  }
+  if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
+  mpRevealActive = false;
+  renderOnlineGame();
+  if (showLbInGame) fetchLeaderboard();
 }
 
 function applyMpTableState(tbl, serverNow) {
   if (serverNow) updateServerOffset(serverNow);
   if (!tbl) return;
+
+  const sig = JSON.stringify([tbl.updated_at, tbl.phase, tbl.cur_seat, tbl.cur_hand, tbl.dealer_cards, tbl.seats, tbl.message]);
+  if (sig === mpLastStateSig) return;
+  mpLastStateSig = sig;
+
   const prevPhase = mpLastPhase;
+  const sameEnd = prevPhase === 'end' && tbl.phase === 'end';
   mpTable = tbl;
   mpLastPhase = tbl.phase;
 
-  if (myAccount && Array.isArray(tbl.seats)) {
-    const me = tbl.seats.find(s => s.id_key === myAccount.accountKey);
+  const seats = Array.isArray(tbl.seats) ? tbl.seats : [];
+  const dealer = Array.isArray(tbl.dealer_cards) ? tbl.dealer_cards : [];
+
+  if (myAccount) {
+    const me = seats.find(s => s.id_key === myAccount.accountKey);
     if (me) {
       myAccount.points = Number(me.points);
       if (prevPhase !== 'bet' && tbl.phase === 'bet') {
@@ -704,6 +787,48 @@ function applyMpTableState(tbl, serverNow) {
       }
     }
   }
+
+  mpFlipKeys.clear();
+
+  if (tbl.phase === 'bet') {
+    mpRevealToken++;
+    mpRevealActive = false;
+    mpDealerShown = 0;
+    mpSeenCards = { dealer: 0, seats: {} };
+  } else if (tbl.phase === 'play') {
+    mpRevealToken++;
+    mpRevealActive = false;
+    const animate = prevPhase !== null;
+    recordPlayerFlips(seats, animate);
+    if (animate) {
+      for (let k = mpSeenCards.dealer; k < dealer.length; k++) mpFlipKeys.add('d:' + k);
+    }
+    mpSeenCards.dealer = dealer.length;
+    mpDealerShown = dealer.length;
+  } else if (tbl.phase === 'end') {
+    if (!sameEnd && (prevPhase === 'play' || prevPhase === 'bet') && dealer.length > 1) {
+      // Révèle d'abord les éventuelles nouvelles cartes des joueurs et la 1re carte du croupier
+      recordPlayerFlips(seats, true);
+      if (mpSeenCards.dealer === 0 && dealer.length > 0) {
+        mpFlipKeys.add('d:0');
+        mpSeenCards.dealer = 1;
+      }
+      mpDealerShown = Math.max(1, Math.min(mpSeenCards.dealer, dealer.length - 1));
+      mpRevealActive = true;
+      const token = ++mpRevealToken;
+      if (appView === 'online-game') renderOnlineGame();
+      runMpDealerReveal(token, dealer.length);
+      return;
+    } else if (!sameEnd) {
+      // Rejoint une manche déjà terminée ou tous les joueurs ont brûlé
+      mpRevealToken++;
+      mpRevealActive = false;
+      recordPlayerFlips(seats, prevPhase !== null);
+      mpSeenCards.dealer = dealer.length;
+      mpDealerShown = dealer.length;
+    }
+  }
+
   if (appView === 'online-game') renderOnlineGame();
 }
 
@@ -750,10 +875,12 @@ async function joinOnlineTable(tableId) {
   }
 
   mpLastPhase = null;
+  mpLastStateSig = '';
+  mpSeenCards = { dealer: 0, seats: {} };
   showLbInGame = false;
   appView = 'online-game';
-  applyMpTableState(data.table, data.server_now);
   subscribeToOnlineTable(data.table.id);
+  applyMpTableState(data.table, data.server_now);
 }
 
 async function createOnlineTable(nameRaw) {
@@ -773,10 +900,12 @@ async function createOnlineTable(nameRaw) {
     return renderOnlineLobby();
   }
   mpLastPhase = null;
+  mpLastStateSig = '';
+  mpSeenCards = { dealer: 0, seats: {} };
   showLbInGame = false;
   appView = 'online-game';
-  applyMpTableState(data.table, data.server_now);
   subscribeToOnlineTable(data.table.id);
+  applyMpTableState(data.table, data.server_now);
 }
 
 async function leaveOnlineTable() {
@@ -838,7 +967,7 @@ async function onlineAction(action) {
 }
 
 async function onlineNextRound() {
-  if (!sb || !mpTable || mpActionBusy) return;
+  if (!sb || !mpTable || mpActionBusy || mpRevealActive) return;
   mpActionBusy = true;
   const { data } = await sb.rpc('mp_next_round', { p_table_id: mpTable.id });
   mpActionBusy = false;
@@ -866,11 +995,12 @@ async function onlineReload(inGame) {
 }
 
 async function triggerMpTickIfDue() {
-  if (appView !== 'online-game' || !mpTable || !mpTable.phase_deadline || mpTickLock) return;
+  if (appView !== 'online-game' || !mpTable || !mpTable.phase_deadline || mpTickLock || mpRevealActive) return;
   const rem = Date.parse(mpTable.phase_deadline) - nowServerMs();
   if (rem > 0) return;
   mpTickLock = true;
   await sl(Math.random() * 450);
+  if (mpRevealActive) { mpTickLock = false; return; }
   const { data } = await sb.rpc('mp_tick', { p_table_id: mpTable.id });
   mpTickLock = false;
   if (data && data.ok && data.table) applyMpTableState(data.table, data.server_now);
@@ -1008,7 +1138,7 @@ function renderOnlineLobby() {
         <hr class="divider">
         <h3>Créer une nouvelle table</h3>
         <form id="createRoomForm" class="row" autocomplete="off">
-          <input name="name" maxlength="28" placeholder="Nom de la table (ex : Table SI)">
+          <input name="name" maxlength="28" placeholder="Nom (optionnel : sinon Table 4, 5…)">
           <button type="submit"${myAccount ? '' : ' disabled'}>Créer</button>
         </form>
       </section>
@@ -1043,20 +1173,29 @@ function renderOnlineGame() {
   const t = mpTable;
   const ph = t.phase;
   const seats = Array.isArray(t.seats) ? t.seats : [];
-  const dealer = Array.isArray(t.dealer_cards) ? t.dealer_cards : [];
-  const dv = dealer.length ? val(dealer).t : '';
+  const fullDealer = Array.isArray(t.dealer_cards) ? t.dealer_cards : [];
+  const visibleDealer = mpRevealActive ? fullDealer.slice(0, mpDealerShown) : fullDealer;
+  const dv = visibleDealer.length ? val(visibleDealer).t : '';
 
   const myIdx = myAccount ? seats.findIndex(s => s.id_key === myAccount.accountKey) : -1;
   const mySeat = myIdx >= 0 ? seats[myIdx] : null;
   const isMyTurn = ph === 'play' && myIdx >= 0 && t.cur_seat === myIdx;
 
-  const remSec = t.phase_deadline ? Math.max(0, Math.ceil((Date.parse(t.phase_deadline) - nowServerMs()) / 1000)) : null;
+  const remSec = (!mpRevealActive && t.phase_deadline)
+    ? Math.max(0, Math.ceil((Date.parse(t.phase_deadline) - nowServerMs()) / 1000))
+    : null;
 
-  const renderCard = c => `<div class="c${c.u === 1 || c.u === 2 ? ' r' : ''}"><span>${R[c.r]}</span><small>${S[c.u]}</small></div>`;
+  const displayPts = s => {
+    let pts = Number(s.points);
+    if (mpRevealActive && Array.isArray(s.hands)) {
+      for (const h of s.hands) pts -= Number(h.y || 0);
+    }
+    return Math.max(0, Math.round(pts * 10) / 10);
+  };
 
   const seatBody = (s, i) => {
     const isMe = i === myIdx;
-    const pts = Number(s.points);
+    const pts = displayPts(s);
     const hands = Array.isArray(s.hands) ? s.hands : [];
 
     if (ph === 'bet') {
@@ -1090,24 +1229,25 @@ function renderOnlineGame() {
     }
 
     if (!hands.length) {
-      return `<div class="mut" style="margin-top:8px">${ph === 'play' ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>
-              ${isMe && ph === 'end' && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : ''}`;
+      return `<div class="mut" style="margin-top:8px">${ph === 'play' || mpRevealActive ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>
+              ${isMe && ph === 'end' && !mpRevealActive && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : ''}`;
     }
 
     return hands.map((h, j) => {
       const cards = Array.isArray(h.c) ? h.c : [];
       const v = val(cards);
+      const showOutcome = !mpRevealActive && Boolean(h.r);
       return `<div class="h${ph === 'play' && t.cur_seat === i && t.cur_hand === j ? ' cur' : ''}">
-        <div class="cards">${cards.map(renderCard).join('')}</div>
+        <div class="cards">${cards.map((c, k) => renderCardHtml(c, mpFlipKeys.has(`s:${s.id_key}:${j}:${k}`))).join('')}</div>
         <div class="ht">
           <b>${v.t}</b>
           ${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
           <span>mise ${fmt(h.bet)}</span>
           ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
-          ${h.r ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
+          ${showOutcome ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
         </div>
       </div>`;
-    }).join('') + (isMe && ph === 'end' && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : '');
+    }).join('') + (isMe && ph === 'end' && !mpRevealActive && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : '');
   };
 
   let ctlButtons = '';
@@ -1126,11 +1266,13 @@ function renderOnlineGame() {
         <button data-mp-act="dbl"${canDbl && !mpActionBusy ? '' : ' disabled'}>Doubler</button>
         <button data-mp-act="split"${canSplit && !mpActionBusy ? '' : ' disabled'}>Séparer</button>`;
     }
-  } else if (ph === 'end') {
+  } else if (ph === 'end' && !mpRevealActive) {
     ctlButtons = `<button data-mp-next="1"${mpActionBusy ? ' disabled' : ''}>Manche suivante</button>`;
   } else if (myIdx < 0 && myAccount && seats.length < t.max_seats) {
     ctlButtons = `<button data-mp-join="${esc(t.id)}">S’asseoir à cette table</button>`;
   }
+
+  const displayMsg = mpRevealActive ? 'Le croupier joue…' : (t.message || '');
 
   $('#app').innerHTML = `
     <div class="topbar">
@@ -1147,23 +1289,26 @@ function renderOnlineGame() {
     <div class="table">
       <div class="dl">
         <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
-        <div class="cards">${dealer.map(renderCard).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div>
+        <div class="cards">
+          ${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}
+          ${ph === 'play' ? '<div class="c e"></div>' : ''}
+        </div>
       </div>
       <div class="print">PolyBlackjack en ligne — Blackjack 3 pour 2 • Le croupier reste sur tous les 17</div>
       <div class="pl">
         ${seats.map((s, i) => `
-          <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${Number(s.points) < 5 && ph === 'bet' ? ' out' : ''}">
+          <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}">
             <div class="nm">
               <span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>
               ${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}
             </div>
-            <div class="mut">Crédits : <b>${fmt(s.points)}</b></div>
+            <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
             ${seatBody(s, i)}
           </div>`).join('')}
       </div>
       <div class="ctl">
         <div class="msg">
-          ${esc(t.message || '')}
+          ${esc(displayMsg)}
           ${remSec !== null ? `<span class="cd-pill" data-mp-cd="1">⏱ ${remSec}s</span>` : ''}
         </div>
         ${ctlButtons}
@@ -1173,6 +1318,8 @@ function renderOnlineGame() {
 
     ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}
   `;
+
+  mpFlipKeys.clear();
 }
 
 /* ============================================================
@@ -1316,9 +1463,9 @@ function localNxt() {
 async function localDealer() {
   G.ph = 'dealer'; G.msg = 'Le croupier joue…'; renderLocalGame();
   if (G.P.some(p => p.hands.some(h => !h.bust))) {
-    await sl(700); G.D.push(drawLocal()); renderLocalGame(); await sl(700);
+    await sl(650); G.D.push(drawLocal()); renderLocalGame(); await sl(850);
     while (!(G.D.length === 2 && val(G.D).t === 21) && val(G.D).t < 17) {
-      G.D.push(drawLocal()); renderLocalGame(); await sl(700);
+      G.D.push(drawLocal()); renderLocalGame(); await sl(850);
     }
   }
   const d = val(G.D).t, bj = G.D.length === 2 && d === 21;
@@ -1388,7 +1535,11 @@ function backToLocalLobby() {
   syncQueue.then(() => fetchLeaderboard());
 }
 
-const chLocal = c => { const n = c.n; c.n = 0; return `<div class="c${c.u === 1 || c.u === 2 ? ' r' : ''}${n ? ' n' : ''}"><span>${R[c.r]}</span><small>${S[c.u]}</small></div>`; };
+const chLocal = c => {
+  const flip = Boolean(c.n);
+  c.n = 0;
+  return renderCardHtml(c, flip);
+};
 
 function renderLocalGame() {
   const ph = G.ph, cu = G.cur, dv = G.D.length ? val(G.D).t : '';
@@ -1476,7 +1627,7 @@ setInterval(() => {
       else renderWheelModal();
     }
   }
-  if (appView === 'online-game' && mpTable && mpTable.phase_deadline) {
+  if (appView === 'online-game' && mpTable && mpTable.phase_deadline && !mpRevealActive) {
     const remMs = Date.parse(mpTable.phase_deadline) - nowServerMs();
     const el = document.querySelector('[data-mp-cd]');
     if (el) el.textContent = '⏱ ' + Math.max(0, Math.ceil(remMs / 1000)) + 's';
