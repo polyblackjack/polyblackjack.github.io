@@ -18,7 +18,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
   :root:not([data-theme="light"]){--bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830}
 }
 :root[data-theme="dark"]{--bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-anchor:none}
 .w{max-width:1200px;margin:0 auto;padding:16px}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
 h1{font:700 clamp(28px,5vw,42px)/1.1 Georgia,serif;margin:6px 0 4px}
@@ -91,7 +91,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .topbar-mid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
 
 /* Table demi-cercle */
-.table-shell{position:relative;padding-bottom:8px}
+.table-shell{position:relative;padding-bottom:8px;overflow-anchor:none}
 .table{
   position:relative;
   background:radial-gradient(ellipse 85% 95% at 50% 8%,#1c8d64 0%,#0f6243 52%,#073c27 100%);
@@ -117,7 +117,8 @@ button.k:active:not(:disabled){transform:scale(.92)}
   box-shadow:inset 0 1px 2px #fff4,0 1px 2px #0008;
 }
 .dl{text-align:center;position:relative;z-index:2}
-.dl .cards{justify-content:center}
+.dl-cards-row{display:flex;justify-content:center;align-items:flex-start;gap:5px;min-height:56px;margin-top:6px}
+.dl-cards-row .cards{margin-top:0;justify-content:center}
 .lab{font-weight:700;font-size:17px;text-shadow:0 1px 3px #0007}
 .dealer-avatar{
   width:78px;height:78px;margin:6px auto 8px;border-radius:50%;padding:3px;
@@ -197,7 +198,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
 /* Cartes 3D (~1.15s) */
 .c-wrap{width:38px;height:54px;perspective:720px;display:inline-block}
 .c-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
-.c-inner.flip{animation:cardFlip 1.15s cubic-bezier(.22,.82,.28,1) both}
+.c-inner.flip{will-change:transform,opacity;animation:cardFlip 1.15s cubic-bezier(.22,.82,.28,1) both}
 @keyframes cardFlip{
   0%{transform:translateY(-22px) scale(.86) rotateY(180deg);opacity:0}
   16%{transform:translateY(-13px) scale(.95) rotateY(180deg);opacity:1}
@@ -211,21 +212,25 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .c-face small{font-size:17px}
 .c-back{background:repeating-linear-gradient(135deg,#183654,#183654 4px,#234d76 4px,#234d76 8px);border:2px solid #fffdf6;transform:rotateY(180deg)}
 .c-back::after{content:'♦';color:#009fe3;font-size:15px;line-height:1;text-shadow:0 1px 2px #0009}
-.c.e{width:38px;height:54px;border-radius:6px;background:none;border:2px dashed #fff5;box-shadow:none}
+.c.e{width:38px;height:54px;border-radius:6px;background:none;border:2px dashed #fff5;box-shadow:none;flex-shrink:0}
+.c.e[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.c-inner.flip,.chip-mini.pop{animation:none}}
 
 .h{margin-top:6px;padding:6px;border-radius:10px;background:#00000018}.h.cur{background:#ffffff1f}
-.ht{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;margin-top:4px}
+.ht{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;margin-top:4px;min-height:20px}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff3}
 .tag.win{background:#2e9e5b}.tag.lose{background:#b3382c}.tag.push{background:#7d8a82}
 .ctl{
   position:sticky;bottom:8px;max-width:740px;margin:-30px auto 0;padding:12px 18px;text-align:center;color:#fff;
-  background:rgba(13,44,32,.94);backdrop-filter:blur(6px);border:2px solid #009fe3aa;border-radius:20px;
+  background:rgba(13,44,32,.96);border:2px solid #009fe3aa;border-radius:20px;
   box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:10;
 }
-.msg{font-weight:600;margin-bottom:8px}.ctl button{margin:3px}
+.msg{font-weight:600;margin-bottom:8px;min-height:24px}
+.ctl-btns{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:44px;margin-bottom:4px}
+.ctl-btns button{margin:0}
 .cd-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:#0005;color:#7cd4f8;font-size:13px;font-variant-numeric:tabular-nums}
+.cd-pill[hidden]{display:none}
 .lb-wrap{overflow-x:auto}
 table.lb{width:100%;border-collapse:collapse;font-size:14px}
 table.lb th,table.lb td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
@@ -328,17 +333,9 @@ const val = h => {
 
 function reloadInfo(pts) {
   if (Number(pts) <= 0) {
-    return {
-      amount: ZERO_RELOAD_POINTS,
-      btn: 'aller rejoue un peu (+1 000)',
-      msg: 'aller rejoue un peu (+1 000 crédits)'
-    };
+    return { amount: ZERO_RELOAD_POINTS, btn: 'aller rejoue un peu (+1 000)', msg: 'aller rejoue un peu (+1 000 crédits)' };
   }
-  return {
-    amount: RELOAD_POINTS,
-    btn: `Recharger +${RELOAD_POINTS}`,
-    msg: `+${RELOAD_POINTS} crédits ajoutés à votre compte.`
-  };
+  return { amount: RELOAD_POINTS, btn: `Recharger +${RELOAD_POINTS}`, msg: `+${RELOAD_POINTS} crédits ajoutés à votre compte.` };
 }
 
 let lastChipPop = null;
@@ -360,12 +357,13 @@ function feltArcHtml(uid, text) {
   </svg>`;
 }
 
-function seatArcStyle(idx, total) {
-  if (total > 6) return '';
-  if (total <= 1) return ' style="--arc-y:16px;--arc-r:0deg"';
-  if (total === 2) return ` style="--arc-y:14px;--arc-r:${idx === 0 ? 3.5 : -3.5}deg"`;
+function applyArcVars(el, idx, total, useArc) {
+  if (!useArc) { el.style.removeProperty('--arc-y'); el.style.removeProperty('--arc-r'); return; }
+  if (total <= 1) { el.style.setProperty('--arc-y', '16px'); el.style.setProperty('--arc-r', '0deg'); return; }
+  if (total === 2) { el.style.setProperty('--arc-y', '14px'); el.style.setProperty('--arc-r', (idx === 0 ? 3.5 : -3.5) + 'deg'); return; }
   const mid = (total - 1) / 2, d = (idx - mid) / mid;
-  return ` style="--arc-y:${Math.round((1 - d * d) * 44)}px;--arc-r:${(-d * 5.2).toFixed(1)}deg"`;
+  el.style.setProperty('--arc-y', Math.round((1 - d * d) * 44) + 'px');
+  el.style.setProperty('--arc-r', (-d * 5.2).toFixed(1) + 'deg');
 }
 
 function splitIntoChips(amount) {
@@ -405,8 +403,96 @@ function renderFeltCircleHtml(amount, opts = {}) {
   return `<div class="felt-circle${st}${cur}"><div class="chip-stacks">${cols}</div><span class="felt-amt">${fmt(valNum)}</span></div>`;
 }
 
-function renderCardHtml(c, flip = false) {
-  return `<div class="c-wrap"><div class="c-inner${flip ? ' flip' : ''}"><div class="c-face${c.u === 1 || c.u === 2 ? ' r' : ''}"><span>${R[c.r]}</span><small>${S[c.u]}</small></div><div class="c-back"></div></div></div>`;
+/* Mise à jour incrémentale des cartes : ne touche jamais les cartes déjà posées */
+function syncCardsEl(el, cards, allowFlip) {
+  if (!el) return;
+  const list = Array.isArray(cards) ? cards : [];
+  let match = 0;
+  while (match < el.children.length && match < list.length) {
+    if (el.children[match].dataset.card === `${list[match].r}:${list[match].u}`) match++;
+    else break;
+  }
+  while (el.children.length > match) el.lastElementChild.remove();
+  for (let k = match; k < list.length; k++) {
+    const c = list[k];
+    const wrap = document.createElement('div');
+    wrap.className = 'c-wrap';
+    wrap.dataset.card = `${c.r}:${c.u}`;
+    wrap.innerHTML = `<div class="c-inner${allowFlip ? ' flip' : ''}"><div class="c-face${c.u === 1 || c.u === 2 ? ' r' : ''}"><span>${R[c.r]}</span><small>${S[c.u]}</small></div><div class="c-back"></div></div>`;
+    el.appendChild(wrap);
+  }
+}
+
+/* Réutilise les sièges existants au lieu de recréer le DOM */
+function syncSeatsList(container, keys, useArc) {
+  container.className = useArc ? 'pl arc' : 'pl';
+  const map = new Map();
+  Array.from(container.children).forEach(ch => { if (ch.dataset.seatKey) map.set(ch.dataset.seatKey, ch); });
+  const nodes = keys.map((key, idx) => {
+    let slot = map.get(key);
+    if (!slot) {
+      slot = document.createElement('div');
+      slot.className = 'seat-slot';
+      slot.dataset.seatKey = key;
+      slot.innerHTML = `<div class="felt-bet-zone"></div><div class="p"><div class="nm"></div><div class="mut">Crédits : <b class="pts-val"></b></div><div class="seat-body"></div><div class="seat-reload"></div></div>`;
+    }
+    applyArcVars(slot, idx, keys.length, useArc);
+    return slot;
+  });
+  // Supprime les sièges partis
+  Array.from(container.children).forEach(ch => { if (!keys.includes(ch.dataset.seatKey)) ch.remove(); });
+  // Maintient l'ordre sans détacher inutilement
+  nodes.forEach((node, idx) => {
+    if (container.children[idx] !== node) container.insertBefore(node, container.children[idx] || null);
+  });
+  return nodes;
+}
+
+function syncHandsInSeat(bodyEl, hands, curHandIdx, showOutcome, allowFlip) {
+  if (bodyEl.dataset.mode !== 'hands') {
+    bodyEl.innerHTML = '';
+    bodyEl.dataset.mode = 'hands';
+    bodyEl.dataset.sig = '';
+  }
+  while (bodyEl.children.length > hands.length) bodyEl.lastElementChild.remove();
+  hands.forEach((h, j) => {
+    let hEl = bodyEl.children[j];
+    if (!hEl) {
+      hEl = document.createElement('div');
+      hEl.className = 'h';
+      hEl.innerHTML = `<div class="cards"></div><div class="ht"></div>`;
+      bodyEl.appendChild(hEl);
+    }
+    hEl.classList.toggle('cur', curHandIdx === j);
+    const cards = Array.isArray(h.c) ? h.c : [];
+    syncCardsEl(hEl.querySelector('.cards'), cards, allowFlip);
+    const v = val(cards);
+    const out = showOutcome && Boolean(h.r);
+    const htSig = `${v.t}|${v.soft ? 1 : 0}|${h.bj ? 1 : 0}|${h.bust ? 1 : 0}|${out ? h.r + ':' + h.y + ':' + h.bet : ''}`;
+    const htEl = hEl.querySelector('.ht');
+    if (htEl.dataset.sig !== htSig) {
+      htEl.dataset.sig = htSig;
+      htEl.innerHTML = `<b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}${out ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}`;
+    }
+  });
+}
+
+function syncReloadSlot(el, show, pts, attrHtml) {
+  const sig = show ? `${pts <= 0 ? 'z' : 'l'}|${attrHtml}` : '';
+  if (el.dataset.sig === sig) return;
+  el.dataset.sig = sig;
+  el.innerHTML = show ? `<div style="margin-top:8px"><button ${attrHtml}>${esc(reloadInfo(pts).btn)}</button></div>` : '';
+}
+
+function syncInGameLeaderboard() {
+  const slot = $('#lb-ingame-slot');
+  if (!slot) return;
+  if (!showLbInGame) {
+    if (slot.dataset.open === '1') { slot.innerHTML = ''; slot.dataset.open = '0'; }
+  } else if (slot.dataset.open !== '1') {
+    slot.innerHTML = `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>`;
+    slot.dataset.open = '1';
+  }
 }
 
 const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
@@ -464,8 +550,7 @@ let onlineRooms = [], onlineRoomsLoaded = false, onlineNotice = null;
 let mpTable = null, mpChannel = null, mpPollTimer = null;
 let mpTickLock = false, mpActionBusy = false, mpBetDraft = 25;
 let mpLastPhase = null, mpLastStateSig = '', showLbInGame = false;
-let mpSeenCards = { dealer: 0, seats: {} }, mpFlipKeys = new Set();
-let mpRevealActive = false, mpDealerShown = 0, mpRevealToken = 0, mpEndGraceUntil = 0;
+let mpFirstPaint = true, mpRevealActive = false, mpDealerShown = 0, mpRevealToken = 0, mpEndGraceUntil = 0;
 
 let seated = [], G = { ph: 'setup' }, syncQueue = Promise.resolve();
 let selectedLbCat = 'ALL', leaderboardData = [], leaderboardLoaded = false, leaderboardError = null;
@@ -704,7 +789,16 @@ async function spinWheel() {
   fetchLeaderboard();
 }
 
-/* Multijoueur en ligne */
+/* ============================================================
+   MULTIJOUEUR EN LIGNE (MISE À JOUR DOM EN PLACE, SANS SACCADE)
+   ============================================================ */
+function setMpBusy(busy) {
+  mpActionBusy = busy;
+  document.querySelectorAll('[data-mp-act],[data-mp-bet-go],[data-mp-bet-pass],[data-mp-next]').forEach(btn => {
+    btn.disabled = busy || btn.dataset.enabled !== '1';
+  });
+}
+
 async function fetchOnlineRooms() {
   if (!sb) return;
   const { data, error } = await sb.rpc('mp_list_tables');
@@ -734,29 +828,16 @@ function roomsListHtml() {
 }
 
 function cleanupOnlineTableSub() {
-  mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpLastStateSig = '';
+  mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpLastStateSig = ''; mpActionBusy = false;
   if (mpChannel && sb) { sb.removeChannel(mpChannel); mpChannel = null; }
   if (mpPollTimer) { clearInterval(mpPollTimer); mpPollTimer = null; }
-}
-
-function recordPlayerFlips(seats, animate) {
-  const nextSeats = {};
-  for (const s of seats) {
-    (Array.isArray(s.hands) ? s.hands : []).forEach((h, j) => {
-      const cards = Array.isArray(h.c) ? h.c : [], key = `${s.id_key}:${j}`, prev = mpSeenCards.seats[key] || 0;
-      if (animate) for (let k = prev; k < cards.length; k++) mpFlipKeys.add(`s:${s.id_key}:${j}:${k}`);
-      nextSeats[key] = cards.length;
-    });
-  }
-  mpSeenCards.seats = nextSeats;
 }
 
 async function runMpDealerReveal(token, totalDealerCards) {
   await sl(750);
   for (let idx = mpDealerShown; idx < totalDealerCards; idx++) {
     if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
-    mpDealerShown = idx + 1; mpSeenCards.dealer = mpDealerShown;
-    mpFlipKeys.clear(); mpFlipKeys.add('d:' + idx);
+    mpDealerShown = idx + 1;
     renderOnlineGame();
     await sl(1350);
   }
@@ -789,29 +870,20 @@ function applyMpTableState(tbl, serverNow) {
     }
   }
 
-  mpFlipKeys.clear();
   if (tbl.phase === 'bet') {
-    mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpDealerShown = 0; mpSeenCards = { dealer: 0, seats: {} };
+    mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpDealerShown = 0;
   } else if (tbl.phase === 'play') {
-    mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0;
-    const animate = prevPhase !== null;
-    recordPlayerFlips(seats, animate);
-    if (animate) for (let k = mpSeenCards.dealer; k < dealer.length; k++) mpFlipKeys.add('d:' + k);
-    mpSeenCards.dealer = dealer.length; mpDealerShown = dealer.length;
+    mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpDealerShown = dealer.length;
   } else if (tbl.phase === 'end') {
     if (!sameEnd && (prevPhase === 'play' || prevPhase === 'bet') && dealer.length > 1) {
-      recordPlayerFlips(seats, true);
-      if (mpSeenCards.dealer === 0 && dealer.length > 0) { mpFlipKeys.add('d:0'); mpSeenCards.dealer = 1; }
-      mpDealerShown = Math.max(1, Math.min(mpSeenCards.dealer, dealer.length - 1));
+      mpDealerShown = 1;
       mpRevealActive = true; mpEndGraceUntil = 0;
       const token = ++mpRevealToken;
       if (appView === 'online-game') renderOnlineGame();
       runMpDealerReveal(token, dealer.length);
       return;
     } else if (!sameEnd) {
-      mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0;
-      recordPlayerFlips(seats, prevPhase !== null);
-      mpSeenCards.dealer = dealer.length; mpDealerShown = dealer.length;
+      mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpDealerShown = dealer.length;
     }
   }
   if (appView === 'online-game') renderOnlineGame();
@@ -839,7 +911,7 @@ async function joinOnlineTable(tableId) {
   onlineNotice = null;
   const { data, error } = await sb.rpc('mp_join_table', { p_table_id: cleanId, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash });
   if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de rejoindre cette table.' }; return renderOnlineLobby(); }
-  mpLastPhase = null; mpLastStateSig = ''; mpSeenCards = { dealer: 0, seats: {} }; showLbInGame = false;
+  mpLastPhase = null; mpLastStateSig = ''; mpFirstPaint = true; showLbInGame = false;
   appView = 'online-game';
   subscribeToOnlineTable(data.table.id);
   applyMpTableState(data.table, data.server_now);
@@ -850,7 +922,7 @@ async function createOnlineTable(nameRaw) {
   onlineNotice = null;
   const { data, error } = await sb.rpc('mp_create_table', { p_name: nameRaw, p_is_public: true, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash });
   if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de créer la table.' }; return renderOnlineLobby(); }
-  mpLastPhase = null; mpLastStateSig = ''; mpSeenCards = { dealer: 0, seats: {} }; showLbInGame = false;
+  mpLastPhase = null; mpLastStateSig = ''; mpFirstPaint = true; showLbInGame = false;
   appView = 'online-game';
   subscribeToOnlineTable(data.table.id);
   applyMpTableState(data.table, data.server_now);
@@ -866,9 +938,9 @@ async function leaveOnlineTable() {
 
 async function onlinePlaceBet(betVal) {
   if (!sb || !myAccount || !mpTable || mpActionBusy) return;
-  mpActionBusy = true; renderOnlineGame();
+  setMpBusy(true);
   const { data, error } = await sb.rpc('mp_place_bet', { p_table_id: mpTable.id, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash, p_bet: betVal });
-  mpActionBusy = false;
+  setMpBusy(false);
   if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Erreur de mise.' }; return renderOnlineGame(); }
   onlineNotice = null;
   applyMpTableState(data.table, data.server_now);
@@ -876,9 +948,9 @@ async function onlinePlaceBet(betVal) {
 
 async function onlineAction(action) {
   if (!sb || !myAccount || !mpTable || mpActionBusy) return;
-  mpActionBusy = true; renderOnlineGame();
+  setMpBusy(true);
   const { data, error } = await sb.rpc('mp_action', { p_table_id: mpTable.id, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash, p_action: action });
-  mpActionBusy = false;
+  setMpBusy(false);
   if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Action impossible.' }; return renderOnlineGame(); }
   onlineNotice = null;
   applyMpTableState(data.table, data.server_now);
@@ -886,9 +958,9 @@ async function onlineAction(action) {
 
 async function onlineNextRound() {
   if (!sb || !mpTable || mpActionBusy || mpRevealActive) return;
-  mpActionBusy = true;
+  setMpBusy(true);
   const { data } = await sb.rpc('mp_next_round', { p_table_id: mpTable.id });
-  mpActionBusy = false;
+  setMpBusy(false);
   if (data && data.ok && data.table) applyMpTableState(data.table, data.server_now);
 }
 
@@ -1023,9 +1095,43 @@ function renderOnlineLobby() {
   if (crf) crf.onsubmit = e => { e.preventDefault(); createOnlineTable(new FormData(crf).get('name') || ''); };
 }
 
+function ensureOnlineShell(t) {
+  const existing = $('#app [data-game-shell="online"]');
+  if (existing && existing.dataset.tid === t.id) return;
+  $('#app').innerHTML = `<div data-game-shell="online" data-tid="${esc(t.id)}">
+    <div class="topbar">
+      <button class="sec" data-mp-leave="1">← Quitter la table</button>
+      <div class="topbar-mid"><span id="mp-tname"></span><span id="mp-tcount" class="badge acc"></span></div>
+      <button id="mp-lb-btn" class="sec" data-mp-toggle-lb="1">Classements</button>
+    </div>
+    <div id="mp-notice"></div>
+    <div class="table-shell">
+      <div class="table">
+        ${dealerRackHtml()}
+        <div class="dl">
+          <div class="lab">Croupier <span id="dl-val"></span></div>
+          ${dealerAvatarHtml()}
+          <div class="dl-cards-row"><div id="dl-cards" class="cards"></div><div id="dl-hole" class="c e" hidden></div></div>
+        </div>
+        ${feltArcHtml('arc-mp', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
+        <div id="pl-wrap" class="pl"></div>
+      </div>
+      <div class="ctl">
+        <div class="msg"><span id="ctl-msg-txt"></span><span id="ctl-cd" class="cd-pill" data-mp-cd="1" hidden></span></div>
+        <div id="ctl-btns" class="ctl-btns"></div>
+        <div id="ctl-shoe" class="mut"></div>
+      </div>
+    </div>
+    <div id="lb-ingame-slot" data-open="0"></div>
+  </div>`;
+}
+
 function renderOnlineGame() {
   if (!mpTable) return;
   const t = mpTable, ph = t.phase;
+  ensureOnlineShell(t);
+
+  const allowFlip = !mpFirstPaint;
   const seats = Array.isArray(t.seats) ? t.seats : [];
   const fullDealer = Array.isArray(t.dealer_cards) ? t.dealer_cards : [];
   const visibleDealer = mpRevealActive ? fullDealer.slice(0, mpDealerShown) : fullDealer;
@@ -1034,9 +1140,22 @@ function renderOnlineGame() {
   const myIdx = myAccount ? seats.findIndex(s => s.id_key === myAccount.accountKey) : -1;
   const mySeat = myIdx >= 0 ? seats[myIdx] : null;
   const isMyTurn = ph === 'play' && myIdx >= 0 && t.cur_seat === myIdx;
-  const remSec = (!mpRevealActive && t.phase_deadline)
-    ? Math.max(0, Math.ceil((Math.max(Date.parse(t.phase_deadline), ph === 'end' ? mpEndGraceUntil : 0) - nowServerMs()) / 1000))
-    : null;
+
+  // Topbar & notice
+  $('#mp-tname').textContent = t.name;
+  $('#mp-tcount').textContent = `${seats.length}/${t.max_seats} joueurs`;
+  $('#mp-lb-btn').textContent = showLbInGame ? 'Masquer les classements' : 'Classements';
+  const nEl = $('#mp-notice');
+  const nSig = onlineNotice ? `${onlineNotice.type}:${onlineNotice.text}` : '';
+  if (nEl.dataset.sig !== nSig) {
+    nEl.dataset.sig = nSig;
+    nEl.innerHTML = onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : '';
+  }
+
+  // Croupier (mise à jour en place)
+  $('#dl-val').textContent = dv !== '' ? `(${dv})` : '';
+  syncCardsEl($('#dl-cards'), visibleDealer, allowFlip);
+  $('#dl-hole').hidden = !(ph === 'play' || (mpRevealActive && visibleDealer.length < 2));
 
   const displayPts = s => {
     let pts = Number(s.points);
@@ -1044,114 +1163,147 @@ function renderOnlineGame() {
     return Math.max(0, Math.round(pts * 10) / 10);
   };
 
-  const feltBetZone = (s, i) => {
-    const isMe = i === myIdx, pts = displayPts(s), hands = Array.isArray(s.hands) ? s.hands : [];
+  // Sièges (réutilisation des nœuds)
+  const useArc = seats.length <= 6;
+  const slotNodes = syncSeatsList($('#pl-wrap'), seats.map(s => s.id_key), useArc);
+  const popTs = (lastChipPop && (Date.now() - lastChipPop.ts < 550) && lastChipPop.key === 'mp') ? lastChipPop.ts : 0;
+
+  seats.forEach((s, i) => {
+    const slot = slotNodes[i], isMe = i === myIdx, pts = displayPts(s);
+    const hands = Array.isArray(s.hands) ? s.hands : [];
+
+    // Cercle de mise sur le tapis
+    const feltEl = slot.querySelector('.felt-bet-zone');
+    let feltSig = '', feltHtml = '';
     if (ph === 'bet') {
       if (isMe) {
-        if (pts < 5) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: pts <= 0 ? '0 CRÉDIT' : 'SOLDE BAS' })}</div>`;
-        if (s.ready) return `<div class="felt-bet-zone">${Number(s.bet) >= 5 ? renderFeltCircleHtml(s.bet, { status: 'confirmed' }) : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
-        return `<div class="felt-bet-zone">${renderFeltCircleHtml(mpBetDraft, { popKey: 'mp', emptyLabel: 'MISE' })}</div>`;
+        if (pts < 5) { feltSig = `low:${pts <= 0 ? 0 : 1}`; feltHtml = renderFeltCircleHtml(0, { emptyLabel: pts <= 0 ? '0 CRÉDIT' : 'SOLDE BAS' }); }
+        else if (s.ready) { feltSig = `rdy:${s.bet}`; feltHtml = Number(s.bet) >= 5 ? renderFeltCircleHtml(s.bet, { status: 'confirmed' }) : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' }); }
+        else { feltSig = `draft:${mpBetDraft}:${popTs}`; feltHtml = renderFeltCircleHtml(mpBetDraft, { popKey: 'mp', emptyLabel: 'MISE' }); }
+      } else if (s.ready) {
+        feltSig = `ordy:${s.bet}`; feltHtml = Number(s.bet) >= 5 ? renderFeltCircleHtml(s.bet, { status: 'confirmed' }) : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' });
+      } else {
+        feltSig = `owait:${pts < 5 ? 1 : 0}`; feltHtml = renderFeltCircleHtml(0, { emptyLabel: pts < 5 ? 'SOLDE BAS' : 'MISE' });
       }
-      if (s.ready) return `<div class="felt-bet-zone">${Number(s.bet) >= 5 ? renderFeltCircleHtml(s.bet, { status: 'confirmed' }) : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
-      return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: pts < 5 ? 'SOLDE BAS' : 'MISE' })}</div>`;
+    } else if (!hands.length) {
+      const lbl = ph === 'play' || mpRevealActive ? 'ATTENTE' : '—';
+      feltSig = `nh:${lbl}`; feltHtml = renderFeltCircleHtml(0, { emptyLabel: lbl });
+    } else {
+      feltSig = 'h:' + hands.map((h, j) => `${h.bet}|${(!mpRevealActive && h.r) ? h.r : 'c'}|${ph === 'play' && t.cur_seat === i && t.cur_hand === j ? 1 : 0}`).join(',');
+      feltHtml = hands.map((h, j) => renderFeltCircleHtml(h.bet, { status: (!mpRevealActive && h.r) ? h.r : 'confirmed', cur: ph === 'play' && t.cur_seat === i && t.cur_hand === j })).join('');
     }
-    if (!hands.length) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: ph === 'play' || mpRevealActive ? 'ATTENTE' : '—' })}</div>`;
-    return `<div class="felt-bet-zone">${hands.map((h, j) => {
-      const showOutcome = !mpRevealActive && Boolean(h.r);
-      return renderFeltCircleHtml(h.bet, { status: showOutcome ? h.r : 'confirmed', cur: ph === 'play' && t.cur_seat === i && t.cur_hand === j });
-    }).join('')}</div>`;
-  };
+    if (feltEl.dataset.sig !== feltSig) { feltEl.dataset.sig = feltSig; feltEl.innerHTML = feltHtml; }
 
-  const reloadBtnHtml = pts => {
-    const rel = reloadInfo(pts);
-    return `<div style="margin-top:8px"><button data-mp-reload="1">${esc(rel.btn)}</button></div>`;
-  };
+    // Carte joueur
+    const pEl = slot.querySelector('.p');
+    pEl.classList.toggle('me-seat', isMe);
+    pEl.classList.toggle('act', ph === 'play' && t.cur_seat === i);
+    pEl.classList.toggle('out', pts < 5 && ph === 'bet');
 
-  const seatBody = (s, i) => {
-    const isMe = i === myIdx, pts = displayPts(s), hands = Array.isArray(s.hands) ? s.hands : [];
+    const nmEl = pEl.querySelector('.nm');
+    const nmSig = `${s.name}|${isMe ? 1 : 0}|${s.category || ''}`;
+    if (nmEl.dataset.sig !== nmSig) {
+      nmEl.dataset.sig = nmSig;
+      nmEl.innerHTML = `<span>${esc(s.name)}${isMe ? ' <span class="badge me">Vous</span>' : ''}</span>${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}`;
+    }
+    pEl.querySelector('.pts-val').textContent = fmt(pts);
+
+    const bodyEl = pEl.querySelector('.seat-body');
+    const reloadEl = pEl.querySelector('.seat-reload');
+
     if (ph === 'bet') {
-      if (!isMe) {
-        if (s.ready) return Number(s.bet) >= 5 ? `<div class="mut" style="margin-top:8px"><span class="tag win">Mise posée</span></div>` : `<div class="mut" style="margin-top:8px"><span class="tag push">Passe cette manche</span></div>`;
-        return `<div class="mut" style="margin-top:8px">${pts < 5 ? 'Solde insuffisant' : 'Place ses jetons…'}</div>`;
+      if (isMe && pts >= 5 && !s.ready) {
+        if (bodyEl.dataset.mode !== 'bet-me') {
+          bodyEl.dataset.mode = 'bet-me';
+          bodyEl.dataset.sig = '';
+          bodyEl.innerHTML = `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${fmt(v)}">${chipLabel(v)}</button>`).join('')}<button class="g" data-mp-chip="0">Effacer</button></div>
+            <div class="chips" style="margin-top:8px"><button data-mp-bet-go="1">Confirmer</button><button class="g" data-mp-bet-pass="1">Passer</button></div>`;
+        }
+        bodyEl.querySelectorAll('button.k').forEach(btn => { btn.disabled = mpBetDraft + Number(btn.dataset.v) > pts; });
+        const goB = bodyEl.querySelector('[data-mp-bet-go]');
+        const passB = bodyEl.querySelector('[data-mp-bet-pass]');
+        if (goB) { goB.dataset.enabled = mpBetDraft >= 5 ? '1' : '0'; goB.disabled = mpActionBusy || mpBetDraft < 5; }
+        if (passB) { passB.dataset.enabled = '1'; passB.disabled = mpActionBusy; }
+        syncReloadSlot(reloadEl, false, pts, '');
+      } else {
+        let html = '', sig = '';
+        if (!isMe) {
+          if (s.ready) { sig = `or:${Number(s.bet) >= 5 ? 1 : 0}`; html = Number(s.bet) >= 5 ? `<div class="mut" style="margin-top:8px"><span class="tag win">Mise posée</span></div>` : `<div class="mut" style="margin-top:8px"><span class="tag push">Passe cette manche</span></div>`; }
+          else { sig = `ow:${pts < 5 ? 1 : 0}`; html = `<div class="mut" style="margin-top:8px">${pts < 5 ? 'Solde insuffisant' : 'Place ses jetons…'}</div>`; }
+        } else if (pts < 5) {
+          sig = `me-low:${pts <= 0 ? 0 : 1}`; html = `<div class="mut" style="margin-top:6px">${pts <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (&lt; 5)'}</div>`;
+        } else {
+          sig = `me-rdy:${Number(s.bet) >= 5 ? 1 : 0}`; html = `<div class="mut" style="margin-top:8px">${Number(s.bet) >= 5 ? '<span class="tag win">Jetons posés</span>' : '<span class="tag push">Manche passée</span>'}</div><div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
+        }
+        if (bodyEl.dataset.mode !== 'text' || bodyEl.dataset.sig !== sig) {
+          bodyEl.dataset.mode = 'text'; bodyEl.dataset.sig = sig; bodyEl.innerHTML = html;
+        }
+        syncReloadSlot(reloadEl, isMe && pts < 5, pts, 'data-mp-reload="1"');
       }
-      if (pts < 5) {
-        return `<div class="mut" style="margin-top:6px">${pts <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (< 5)'}</div>${reloadBtnHtml(pts)}`;
+    } else if (!hands.length) {
+      const sig = `nh:${ph === 'play' || mpRevealActive ? 1 : 0}`;
+      if (bodyEl.dataset.mode !== 'text' || bodyEl.dataset.sig !== sig) {
+        bodyEl.dataset.mode = 'text'; bodyEl.dataset.sig = sig;
+        bodyEl.innerHTML = `<div class="mut" style="margin-top:8px">${ph === 'play' || mpRevealActive ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>`;
       }
-      if (s.ready) {
-        return `<div class="mut" style="margin-top:8px">${Number(s.bet) >= 5 ? '<span class="tag win">Jetons posés</span>' : '<span class="tag push">Manche passée</span>'}</div><div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
-      }
-      return `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${fmt(v)}"${mpBetDraft + v > pts ? ' disabled' : ''}>${chipLabel(v)}</button>`).join('')}<button class="g" data-mp-chip="0">Effacer</button></div>
-        <div class="chips" style="margin-top:8px"><button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer</button><button class="g" data-mp-bet-pass="1"${mpActionBusy ? ' disabled' : ''}>Passer</button></div>`;
+      syncReloadSlot(reloadEl, isMe && ph === 'end' && !mpRevealActive && pts < 5, pts, 'data-mp-reload="1"');
+    } else {
+      syncHandsInSeat(bodyEl, hands, (ph === 'play' && t.cur_seat === i) ? t.cur_hand : -1, !mpRevealActive, allowFlip);
+      syncReloadSlot(reloadEl, isMe && ph === 'end' && !mpRevealActive && pts < 5, pts, 'data-mp-reload="1"');
     }
-    if (!hands.length) {
-      return `<div class="mut" style="margin-top:8px">${ph === 'play' || mpRevealActive ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>${isMe && ph === 'end' && !mpRevealActive && pts < 5 ? reloadBtnHtml(pts) : ''}`;
-    }
-    return hands.map((h, j) => {
-      const cards = Array.isArray(h.c) ? h.c : [], v = val(cards), showOutcome = !mpRevealActive && Boolean(h.r);
-      return `<div class="h${ph === 'play' && t.cur_seat === i && t.cur_hand === j ? ' cur' : ''}">
-        <div class="cards">${cards.map((c, k) => renderCardHtml(c, mpFlipKeys.has(`s:${s.id_key}:${j}:${k}`))).join('')}</div>
-        <div class="ht"><b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}${showOutcome ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}</div>
-      </div>`;
-    }).join('') + (isMe && ph === 'end' && !mpRevealActive && pts < 5 ? reloadBtnHtml(pts) : '');
-  };
+  });
 
-  let ctlButtons = '';
-  if (isMyTurn && mySeat) {
-    const h = (mySeat.hands || [])[t.cur_hand];
-    if (h) {
-      const cards = h.c || [], pts = Number(mySeat.points), bet = Number(h.bet);
-      const canDbl = pts >= bet;
-      const canSplit = cards.length === 2 && mySeat.hands.length === 1 && pv(cards[0]) === pv(cards[1]) && pts >= bet;
-      ctlButtons = `<button data-mp-act="hit"${mpActionBusy ? ' disabled' : ''}>Tirer</button>
-        <button data-mp-act="stand"${mpActionBusy ? ' disabled' : ''}>Rester</button>
-        <button data-mp-act="dbl"${canDbl && !mpActionBusy ? '' : ' disabled'}>Doubler</button>
-        <button data-mp-act="split"${canSplit && !mpActionBusy ? '' : ' disabled'}>Séparer</button>`;
-    }
-  } else if (ph === 'end' && !mpRevealActive) {
-    ctlButtons = `<button data-mp-next="1"${mpActionBusy ? ' disabled' : ''}>Manche suivante</button>`;
-  } else if (myIdx < 0 && myAccount && seats.length < t.max_seats) {
-    ctlButtons = `<button data-mp-join="${esc(t.id)}">S’asseoir à cette table</button>`;
+  // Console d'action (hauteur fixe, réutilisation des boutons)
+  $('#ctl-msg-txt').textContent = mpRevealActive ? 'Le croupier joue…' : (t.message || '');
+  const cdEl = $('#ctl-cd');
+  if (!mpRevealActive && t.phase_deadline) {
+    const remSec = Math.max(0, Math.ceil((Math.max(Date.parse(t.phase_deadline), ph === 'end' ? mpEndGraceUntil : 0) - nowServerMs()) / 1000));
+    cdEl.hidden = false;
+    cdEl.textContent = `⏱ ${remSec}s`;
+  } else {
+    cdEl.hidden = true;
   }
 
-  const useArc = seats.length <= 6;
-  $('#app').innerHTML = `
-    <div class="topbar">
-      <button class="sec" data-mp-leave="1">← Quitter la table</button>
-      <div class="topbar-mid"><span>${esc(t.name)}</span><span class="badge acc">${seats.length}/${t.max_seats} joueurs</span></div>
-      <button class="sec" data-mp-toggle-lb="1">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
-    </div>
-    ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
-    <div class="table-shell">
-      <div class="table">
-        ${dealerRackHtml()}
-        <div class="dl">
-          <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
-          ${dealerAvatarHtml()}
-          <div class="cards">${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div>
-        </div>
-        ${feltArcHtml('arc-mp', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
-        <div class="pl${useArc ? ' arc' : ''}">
-          ${seats.map((s, i) => `<div class="seat-slot"${useArc ? seatArcStyle(i, seats.length) : ''}>
-            ${feltBetZone(s, i)}
-            <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}">
-              <div class="nm"><span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}</div>
-              <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
-              ${seatBody(s, i)}
-            </div>
-          </div>`).join('')}
-        </div>
-      </div>
-      <div class="ctl">
-        <div class="msg">${esc(mpRevealActive ? 'Le croupier joue…' : (t.message || ''))}${remSec !== null ? `<span class="cd-pill" data-mp-cd="1">⏱ ${remSec}s</span>` : ''}</div>
-        ${ctlButtons}
-        <div class="mut">Sabot : ${t.shoe_count} cartes</div>
-      </div>
-    </div>
-    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}`;
-  mpFlipKeys.clear();
+  const btnsEl = $('#ctl-btns');
+  if (isMyTurn && mySeat && (mySeat.hands || [])[t.cur_hand]) {
+    const h = mySeat.hands[t.cur_hand], cards = h.c || [], pts = Number(mySeat.points), bet = Number(h.bet);
+    const canDbl = pts >= bet;
+    const canSplit = cards.length === 2 && mySeat.hands.length === 1 && pv(cards[0]) === pv(cards[1]) && pts >= bet;
+    if (btnsEl.dataset.mode !== 'play') {
+      btnsEl.dataset.mode = 'play';
+      btnsEl.innerHTML = `<button data-mp-act="hit">Tirer</button><button data-mp-act="stand">Rester</button><button data-mp-act="dbl">Doubler</button><button data-mp-act="split">Séparer</button>`;
+    }
+    const states = { hit: true, stand: true, dbl: canDbl, split: canSplit };
+    btnsEl.querySelectorAll('[data-mp-act]').forEach(btn => {
+      const ok = Boolean(states[btn.dataset.mpAct]);
+      btn.dataset.enabled = ok ? '1' : '0';
+      btn.disabled = mpActionBusy || !ok;
+    });
+  } else if (ph === 'end' && !mpRevealActive) {
+    if (btnsEl.dataset.mode !== 'end') {
+      btnsEl.dataset.mode = 'end';
+      btnsEl.innerHTML = `<button data-mp-next="1">Manche suivante</button>`;
+    }
+    const nb = btnsEl.querySelector('[data-mp-next]');
+    if (nb) { nb.dataset.enabled = '1'; nb.disabled = mpActionBusy; }
+  } else if (myIdx < 0 && myAccount && seats.length < t.max_seats) {
+    if (btnsEl.dataset.mode !== 'join') {
+      btnsEl.dataset.mode = 'join';
+      btnsEl.innerHTML = `<button data-mp-join="${esc(t.id)}">S’asseoir à cette table</button>`;
+    }
+  } else if (btnsEl.dataset.mode !== 'none') {
+    btnsEl.dataset.mode = 'none';
+    btnsEl.innerHTML = '';
+  }
+
+  $('#ctl-shoe').textContent = `Sabot : ${t.shoe_count} cartes`;
+  syncInGameLeaderboard();
+  mpFirstPaint = false;
 }
 
-/* Mode local (même écran) */
+/* ============================================================
+   MODE LOCAL (MÊME ÉCRAN — MISE À JOUR EN PLACE, SANS SACCADE)
+   ============================================================ */
 function syncLocalPlayer(p, deltaStats = null) {
   if (!sb || !p.accountKey || !p.pinHash) return;
   const payload = {
@@ -1172,7 +1324,7 @@ const mkShoe = () => {
   for (let i = s.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [s[i], s[j]] = [s[j], s[i]]; }
   return s;
 };
-const drawLocal = () => { if (!G.shoe.length) G.shoe = mkShoe(); const c = G.shoe.pop(); c.n = 1; return c; };
+const drawLocal = () => { if (!G.shoe.length) G.shoe = mkShoe(); return G.shoe.pop(); };
 
 function handleGuest(nameRaw, pts) {
   if (seated.length >= MAX_LOCAL_PLAYERS) { authNotice = { type: 'err', text: `Table complète (${MAX_LOCAL_PLAYERS} max).` }; return renderLocalLobby(); }
@@ -1223,6 +1375,34 @@ function renderLocalLobby() {
   };
   const goBtn = $('#goLocal');
   if (goBtn) goBtn.onclick = startLocalGame;
+}
+
+function ensureLocalShell() {
+  if ($('#app [data-game-shell="local"]')) return;
+  $('#app').innerHTML = `<div data-game-shell="local">
+    <div class="topbar">
+      <button id="loc-lobby-btn" class="sec" data-a="lobby">← Retour au lobby</button>
+      <button id="loc-lb-btn" class="sec" data-a="toggle-lb">Classements</button>
+    </div>
+    <div class="table-shell">
+      <div class="table">
+        ${dealerRackHtml()}
+        <div class="dl">
+          <div class="lab">Croupier <span id="dl-val"></span></div>
+          ${dealerAvatarHtml()}
+          <div class="dl-cards-row"><div id="dl-cards" class="cards"></div><div id="dl-hole" class="c e" hidden></div></div>
+        </div>
+        ${feltArcHtml('arc-loc', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
+        <div id="pl-wrap" class="pl"></div>
+      </div>
+      <div class="ctl">
+        <div class="msg"><span id="ctl-msg-txt"></span></div>
+        <div id="ctl-btns" class="ctl-btns"></div>
+        <div id="ctl-shoe" class="mut"></div>
+      </div>
+    </div>
+    <div id="lb-ingame-slot" data-open="0"></div>
+  </div>`;
 }
 
 function startLocalGame() {
@@ -1331,66 +1511,117 @@ function backToLocalLobby() {
   renderLocalLobby(); syncQueue.then(() => fetchLeaderboard());
 }
 
-const chLocal = c => { const flip = Boolean(c.n); c.n = 0; return renderCardHtml(c, flip); };
-
 function renderLocalGame() {
+  ensureLocalShell();
   const ph = G.ph, cu = G.cur, dv = G.D.length ? val(G.D).t : '';
-  const feltBetZone = (p, i) => {
-    if (ph === 'bet') return `<div class="felt-bet-zone">${p.out ? renderFeltCircleHtml(0, { emptyLabel: p.points <= 0 ? '0 CRÉDIT' : 'SOLDE BAS' }) : renderFeltCircleHtml(p.bet, { popKey: 'loc:' + i, emptyLabel: 'MISE' })}</div>`;
-    if (!p.hands.length) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: '—' })}</div>`;
-    return `<div class="felt-bet-zone">${p.hands.map((h, j) => renderFeltCircleHtml(h.bet, { status: h.r || 'confirmed', cur: cu && cu.p === i && cu.h === j })).join('')}</div>`;
-  };
-  const localReloadBtn = (p, i) => `<div style="margin-top:8px"><button data-a="reload-game" data-i="${i}">${esc(reloadInfo(p.points).btn)}</button></div>`;
 
-  const hs = (p, i) => !p.hands.length
-    ? `<div class="mut" style="margin-top:8px">${p.out ? (p.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant') : 'Ne joue pas'}</div>${ph === 'end' && p.out ? localReloadBtn(p, i) : ''}`
-    : p.hands.map((h, j) => {
-        const v = val(h.c);
-        return `<div class="h${cu && cu.p === i && cu.h === j ? ' cur' : ''}">
-          <div class="cards">${h.c.map(chLocal).join('')}</div>
-          <div class="ht"><b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}${h.r ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(h.y - h.bet) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}</div>
-        </div>`;
-      }).join('') + (ph === 'end' && p.out ? localReloadBtn(p, i) : '');
+  $('#loc-lobby-btn').disabled = !(ph === 'bet' || ph === 'end');
+  $('#loc-lb-btn').textContent = showLbInGame ? 'Masquer les classements' : 'Classements';
 
-  const bu = (p, i) => p.out
-    ? `<div class="mut" style="margin-top:6px">${p.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (< 5)'}</div>${localReloadBtn(p, i)}`
-    : `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${fmt(v)}"${p.bet + v > p.points ? ' disabled' : ''}>${chipLabel(v)}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
-
-  const p = cu && G.P[cu.p], h = cu && p.hands[cu.h];
-  let b = '';
-  if (ph === 'bet') b = `<button data-a="deal"${G.P.some(q => q.bet >= 5) ? '' : ' disabled'}>Distribuer</button>`;
-  else if (ph === 'play') {
-    b = `<button data-a="hit">Tirer</button><button data-a="stand">Rester</button>
-         <button data-a="dbl"${p.points >= h.bet ? '' : ' disabled'}>Doubler</button>
-         <button data-a="split"${h.c.length === 2 && p.hands.length === 1 && pv(h.c[0]) === pv(h.c[1]) && p.points >= h.bet ? '' : ' disabled'}>Séparer</button>`;
-  } else if (ph === 'end') b = `<button data-a="next">${G.P.some(q => !q.out) ? 'Manche suivante' : 'Retour au lobby'}</button>`;
+  $('#dl-val').textContent = dv !== '' ? `(${dv})` : '';
+  syncCardsEl($('#dl-cards'), G.D, true);
+  $('#dl-hole').hidden = ph !== 'play';
 
   const useArc = G.P.length <= 6;
-  $('#app').innerHTML = `
-    <div class="topbar">
-      <button class="sec" data-a="lobby"${ph === 'bet' || ph === 'end' ? '' : ' disabled'}>← Retour au lobby</button>
-      <button class="sec" data-a="toggle-lb">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
-    </div>
-    <div class="table-shell">
-      <div class="table">
-        ${dealerRackHtml()}
-        <div class="dl">
-          <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
-          ${dealerAvatarHtml()}
-          <div class="cards">${G.D.map(chLocal).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div>
-        </div>
-        ${feltArcHtml('arc-loc', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
-        <div class="pl${useArc ? ' arc' : ''}">${G.P.map((q, i) => `<div class="seat-slot"${useArc ? seatArcStyle(i, G.P.length) : ''}>
-          ${feltBetZone(q, i)}
-          <div class="p${cu && cu.p === i ? ' act' : ''}${q.out ? ' out' : ''}">
-            <div class="nm"><span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span></div>
-            <div class="mut">Crédits : <b>${fmt(q.points)}</b></div>${ph === 'bet' ? bu(q, i) : hs(q, i)}
-          </div>
-        </div>`).join('')}</div>
-      </div>
-      <div class="ctl"><div class="msg">${esc(G.msg)}</div>${b}<div class="mut">Sabot : ${G.shoe.length} cartes</div></div>
-    </div>
-    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}`;
+  const slotNodes = syncSeatsList($('#pl-wrap'), G.P.map((_, i) => 'loc:' + i), useArc);
+
+  G.P.forEach((q, i) => {
+    const slot = slotNodes[i];
+    const popTs = (lastChipPop && (Date.now() - lastChipPop.ts < 550) && lastChipPop.key === 'loc:' + i) ? lastChipPop.ts : 0;
+
+    // Cercle de mise sur le tapis
+    const feltEl = slot.querySelector('.felt-bet-zone');
+    let feltSig = '', feltHtml = '';
+    if (ph === 'bet') {
+      if (q.out) { feltSig = `out:${q.points <= 0 ? 0 : 1}`; feltHtml = renderFeltCircleHtml(0, { emptyLabel: q.points <= 0 ? '0 CRÉDIT' : 'SOLDE BAS' }); }
+      else { feltSig = `bet:${q.bet}:${popTs}`; feltHtml = renderFeltCircleHtml(q.bet, { popKey: 'loc:' + i, emptyLabel: 'MISE' }); }
+    } else if (!q.hands.length) {
+      feltSig = 'nh'; feltHtml = renderFeltCircleHtml(0, { emptyLabel: '—' });
+    } else {
+      feltSig = 'h:' + q.hands.map((h, j) => `${h.bet}|${h.r || 'c'}|${cu && cu.p === i && cu.h === j ? 1 : 0}`).join(',');
+      feltHtml = q.hands.map((h, j) => renderFeltCircleHtml(h.bet, { status: h.r || 'confirmed', cur: cu && cu.p === i && cu.h === j })).join('');
+    }
+    if (feltEl.dataset.sig !== feltSig) { feltEl.dataset.sig = feltSig; feltEl.innerHTML = feltHtml; }
+
+    // Carte joueur
+    const pEl = slot.querySelector('.p');
+    pEl.classList.toggle('act', Boolean(cu && cu.p === i));
+    pEl.classList.toggle('out', Boolean(q.out));
+
+    const nmEl = pEl.querySelector('.nm');
+    const nmSig = `${q.name}|${q.category || ''}|${q.accountKey ? 1 : 0}`;
+    if (nmEl.dataset.sig !== nmSig) {
+      nmEl.dataset.sig = nmSig;
+      nmEl.innerHTML = `<span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span>`;
+    }
+    pEl.querySelector('.pts-val').textContent = fmt(q.points);
+
+    const bodyEl = pEl.querySelector('.seat-body');
+    const reloadEl = pEl.querySelector('.seat-reload');
+
+    if (ph === 'bet') {
+      if (q.out) {
+        const sig = `out:${q.points <= 0 ? 0 : 1}`;
+        if (bodyEl.dataset.mode !== 'text' || bodyEl.dataset.sig !== sig) {
+          bodyEl.dataset.mode = 'text'; bodyEl.dataset.sig = sig;
+          bodyEl.innerHTML = `<div class="mut" style="margin-top:6px">${q.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (&lt; 5)'}</div>`;
+        }
+        syncReloadSlot(reloadEl, true, q.points, `data-a="reload-game" data-i="${i}"`);
+      } else {
+        if (bodyEl.dataset.mode !== 'bet-local') {
+          bodyEl.dataset.mode = 'bet-local'; bodyEl.dataset.sig = '';
+          bodyEl.innerHTML = `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${fmt(v)}">${chipLabel(v)}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
+        }
+        bodyEl.querySelectorAll('button.k').forEach(btn => { btn.disabled = q.bet + Number(btn.dataset.v) > q.points; });
+        syncReloadSlot(reloadEl, false, q.points, '');
+      }
+    } else if (!q.hands.length) {
+      const sig = `nh:${q.out ? (q.points <= 0 ? 'z' : 'l') : 'n'}`;
+      if (bodyEl.dataset.mode !== 'text' || bodyEl.dataset.sig !== sig) {
+        bodyEl.dataset.mode = 'text'; bodyEl.dataset.sig = sig;
+        bodyEl.innerHTML = `<div class="mut" style="margin-top:8px">${q.out ? (q.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant') : 'Ne joue pas'}</div>`;
+      }
+      syncReloadSlot(reloadEl, ph === 'end' && q.out, q.points, `data-a="reload-game" data-i="${i}"`);
+    } else {
+      syncHandsInSeat(bodyEl, q.hands, (cu && cu.p === i) ? cu.h : -1, true, true);
+      syncReloadSlot(reloadEl, ph === 'end' && q.out, q.points, `data-a="reload-game" data-i="${i}"`);
+    }
+  });
+
+  // Console d'action (hauteur fixe, réutilisation des boutons)
+  $('#ctl-msg-txt').textContent = G.msg || '';
+  const btnsEl = $('#ctl-btns');
+  if (ph === 'bet') {
+    if (btnsEl.dataset.mode !== 'bet') {
+      btnsEl.dataset.mode = 'bet';
+      btnsEl.innerHTML = `<button data-a="deal">Distribuer</button>`;
+    }
+    const db = btnsEl.querySelector('[data-a="deal"]');
+    if (db) db.disabled = !G.P.some(q => q.bet >= 5);
+  } else if (ph === 'play' && cu) {
+    const p = G.P[cu.p], h = p.hands[cu.h];
+    if (btnsEl.dataset.mode !== 'play') {
+      btnsEl.dataset.mode = 'play';
+      btnsEl.innerHTML = `<button data-a="hit">Tirer</button><button data-a="stand">Rester</button><button data-a="dbl">Doubler</button><button data-a="split">Séparer</button>`;
+    }
+    const dblB = btnsEl.querySelector('[data-a="dbl"]');
+    const splB = btnsEl.querySelector('[data-a="split"]');
+    if (dblB) dblB.disabled = p.points < h.bet;
+    if (splB) splB.disabled = !(h.c.length === 2 && p.hands.length === 1 && pv(h.c[0]) === pv(h.c[1]) && p.points >= h.bet);
+  } else if (ph === 'end') {
+    if (btnsEl.dataset.mode !== 'end') {
+      btnsEl.dataset.mode = 'end';
+      btnsEl.innerHTML = `<button data-a="next"></button>`;
+    }
+    const nb = btnsEl.querySelector('[data-a="next"]');
+    if (nb) nb.textContent = G.P.some(q => !q.out) ? 'Manche suivante' : 'Retour au lobby';
+  } else if (btnsEl.dataset.mode !== 'none') {
+    btnsEl.dataset.mode = 'none';
+    btnsEl.innerHTML = '';
+  }
+
+  $('#ctl-shoe').textContent = `Sabot : ${G.shoe.length} cartes`;
+  syncInGameLeaderboard();
 }
 
 /* Utilitaires & Timers */
@@ -1433,7 +1664,7 @@ setInterval(() => {
     const targetMs = Math.max(Date.parse(mpTable.phase_deadline), mpTable.phase === 'end' ? mpEndGraceUntil : 0);
     const remMs = targetMs - nowServerMs();
     const el = document.querySelector('[data-mp-cd]');
-    if (el) el.textContent = '⏱ ' + Math.max(0, Math.ceil(remMs / 1000)) + 's';
+    if (el) { el.hidden = false; el.textContent = '⏱ ' + Math.max(0, Math.ceil(remMs / 1000)) + 's'; }
     if (remMs <= 0) triggerMpTickIfDue();
   }
 }, 1000);
