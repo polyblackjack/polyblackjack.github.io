@@ -56,10 +56,16 @@ button.wheel-btn{background:linear-gradient(135deg,#1db2f0,#007db3);color:#fff;p
 button.wheel-btn.cd{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 button.danger{background:#c0392b22;color:var(--red);border:1px solid #c0392b55;padding:6px 10px;font-size:13px}
 button.g{background:#ffffff26;color:#fff;padding:6px 10px;font-size:13px}
-button.k{width:38px;height:38px;padding:0;border-radius:50%;border:2.5px dashed #fffb;color:#fff;font-size:12px;box-shadow:0 2px 4px #0006;transition:transform .1s}
+button.k{width:38px;height:38px;padding:0;border-radius:50%;border:2.5px dashed #fffb;color:#fff;font-size:12px;font-weight:700;box-shadow:0 2px 4px #0006;transition:transform .1s}
 button.k:active:not(:disabled){transform:scale(.92)}
-.k[data-v="5"]{background:#b3282d}.k[data-v="25"]{background:#1f5fa8}.k[data-v="100"]{background:#1d1d1d}
-.k[data-v="500"]{background:#6b2f8a}.k[data-v="1000"]{background:#009fe3;font-size:10px}.k[data-v="5000"]{background:#d45d12;font-size:10px}
+.k[data-v="5"]{background:#b3282d}
+.k[data-v="25"]{background:#1f5fa8}
+.k[data-v="100"]{background:#1d1d1d}
+.k[data-v="500"]{background:#6b2f8a}
+.k[data-v="1000"]{background:#009fe3;font-size:11px}
+.k[data-v="5000"]{background:#d45d12;font-size:11px}
+.k[data-v="10000"]{background:#c2185b;font-size:11px}
+.k[data-v="100000"]{background:linear-gradient(135deg,#f8fafc,#94a3b8);color:#0f172a;border-color:#009fe3;font-size:10px}
 .notice{padding:9px 12px;border-radius:10px;font-size:14px;margin:10px 0;font-weight:500}
 .notice.err{background:#c0392b1f;color:var(--red);border:1px solid #c0392b55}
 .notice.ok{background:#1e874b1f;color:var(--green);border:1px solid #1e874b55}
@@ -106,7 +112,7 @@ button.k:active:not(:disabled){transform:scale(.92)}
   border:1px solid #009fe380;box-shadow:inset 0 2px 6px #000a,0 2px 6px #0005;
 }
 .rack-col{
-  width:24px;height:14px;border-radius:3px;
+  width:22px;height:14px;border-radius:3px;
   background:repeating-linear-gradient(90deg,var(--rc) 0 4px,rgba(255,255,255,.55) 4px 5px);
   box-shadow:inset 0 1px 2px #fff4,0 1px 2px #0008;
 }
@@ -167,6 +173,8 @@ button.k:active:not(:disabled){transform:scale(.92)}
   font:800 8.5px/1 system-ui,sans-serif;letter-spacing:-.02em;color:#fff;
   box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 1.5px rgba(255,255,255,.4);user-select:none;
 }
+.chip-mini.d100000{background:radial-gradient(circle at 35% 30%,#ffffff,#94a3b8);color:#0f172a;border-color:#009fe3;font-size:7px}
+.chip-mini.d10000{background:radial-gradient(circle at 35% 30%,#ec407a,#880e4f);border-color:#ffd6e5;font-size:8px}
 .chip-mini.d5000{background:radial-gradient(circle at 35% 30%,#f2842e,#a84106);border-color:#ffe3cc}
 .chip-mini.d1000{background:radial-gradient(circle at 35% 30%,#38bdf8,#007db3);border-color:#d8f3ff}
 .chip-mini.d500{background:radial-gradient(circle at 35% 30%,#8a43b0,#552270)}
@@ -286,16 +294,19 @@ const WHEEL_SLICES = [
   { val: 500,  label: '500',    color: '#b8322c', text: '#fff' },
   { val: 1000, label: '★ 1000', color: '#009fe3', text: '#fff' }
 ];
-const BET_CHIPS = [5, 25, 100, 500, 1000, 5000];
+const BET_CHIPS = [5, 25, 100, 500, 1000, 5000, 10000, 100000];
 const CHIP_DENOMS = [
-  { v: 5000, cls: 'd5000', lbl: '5k' },
-  { v: 1000, cls: 'd1000', lbl: '1k' },
-  { v: 500,  cls: 'd500',  lbl: '500' },
-  { v: 100,  cls: 'd100',  lbl: '100' },
-  { v: 25,   cls: 'd25',   lbl: '25' },
-  { v: 5,    cls: 'd5',    lbl: '5' },
-  { v: 1,    cls: 'd1',    lbl: '1' }
+  { v: 100000, cls: 'd100000', lbl: '100k' },
+  { v: 10000,  cls: 'd10000',  lbl: '10k' },
+  { v: 5000,   cls: 'd5000',   lbl: '5k' },
+  { v: 1000,   cls: 'd1000',   lbl: '1k' },
+  { v: 500,    cls: 'd500',    lbl: '500' },
+  { v: 100,    cls: 'd100',    lbl: '100' },
+  { v: 25,     cls: 'd25',     lbl: '25' },
+  { v: 5,      cls: 'd5',      lbl: '5' },
+  { v: 1,      cls: 'd1',      lbl: '1' }
 ];
+const chipLabel = v => v >= 1000 ? (v / 1000) + 'k' : String(v);
 const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const START_POINTS = 1000;
 const RELOAD_POINTS = 500;
@@ -333,7 +344,7 @@ function reloadInfo(pts) {
 let lastChipPop = null;
 
 function dealerRackHtml() {
-  const cols = ['#b3282d','#b3282d','#1f5fa8','#1f5fa8','#1d1d1d','#6b2f8a','#009fe3','#d45d12'];
+  const cols = ['#b3282d','#1f5fa8','#1d1d1d','#6b2f8a','#009fe3','#d45d12','#c2185b','#cbd5e1'];
   return `<div class="dealer-rack" aria-hidden="true">${cols.map(c => `<span class="rack-col" style="--rc:${c}"></span>`).join('')}</div>`;
 }
 
@@ -388,7 +399,7 @@ function renderFeltCircleHtml(amount, opts = {}) {
       const doPop = isTop && targetDenom === stItem.v;
       return `<span class="chip-mini ${stItem.cls}${doPop ? ' pop' : ''}" style="bottom:${idx * 4}px">${isTop ? stItem.lbl : ''}</span>`;
     }).join('');
-    return `<div class="chip-col" style="height:${h}px" title="${stItem.count} × ${stItem.v}">${discs}${stItem.count > 5 ? `<span class="chip-mul">×${stItem.count}</span>` : ''}</div>`;
+    return `<div class="chip-col" style="height:${h}px" title="${stItem.count} × ${fmt(stItem.v)}">${discs}${stItem.count > 5 ? `<span class="chip-mul">×${stItem.count}</span>` : ''}</div>`;
   }).join('');
 
   return `<div class="felt-circle${st}${cur}"><div class="chip-stacks">${cols}</div><span class="felt-amt">${fmt(valNum)}</span></div>`;
@@ -1069,7 +1080,7 @@ function renderOnlineGame() {
       if (s.ready) {
         return `<div class="mut" style="margin-top:8px">${Number(s.bet) >= 5 ? '<span class="tag win">Jetons posés</span>' : '<span class="tag push">Manche passée</span>'}</div><div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
       }
-      return `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${v}"${mpBetDraft + v > pts ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-mp-chip="0">Effacer</button></div>
+      return `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${fmt(v)}"${mpBetDraft + v > pts ? ' disabled' : ''}>${chipLabel(v)}</button>`).join('')}<button class="g" data-mp-chip="0">Effacer</button></div>
         <div class="chips" style="margin-top:8px"><button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer</button><button class="g" data-mp-bet-pass="1"${mpActionBusy ? ' disabled' : ''}>Passer</button></div>`;
     }
     if (!hands.length) {
@@ -1343,7 +1354,7 @@ function renderLocalGame() {
 
   const bu = (p, i) => p.out
     ? `<div class="mut" style="margin-top:6px">${p.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (< 5)'}</div>${localReloadBtn(p, i)}`
-    : `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${v}"${p.bet + v > p.points ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
+    : `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${fmt(v)}"${p.bet + v > p.points ? ' disabled' : ''}>${chipLabel(v)}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
 
   const p = cu && G.P[cu.p], h = cu && p.hands[cu.h];
   let b = '';
