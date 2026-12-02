@@ -9,25 +9,15 @@
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --bg:#e8ecea;
-  --ink:#14201a;
-  --mut:#51615a;
-  --panel:#fbfcfb;
-  --line:#c5cfca;
-  --gold:#009fe3;
-  --red:#c0392b;
-  --green:#1e874b;
+  --bg:#e8ecea;--ink:#14201a;--mut:#51615a;--panel:#fbfcfb;--line:#c5cfca;
+  --gold:#009fe3;--red:#c0392b;--green:#1e874b;
 }
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830
-  }
+  :root:not([data-theme="light"]){--bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830}
 }
-:root[data-theme="dark"]{
-  --bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830
-}
+:root[data-theme="dark"]{--bg:#0a0f0d;--ink:#e6ece8;--mut:#94a49b;--panel:#141c18;--line:#2a3830}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 .w{max-width:1200px;margin:0 auto;padding:16px}
 .head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -68,12 +58,8 @@ button.danger{background:#c0392b22;color:var(--red);border:1px solid #c0392b55;p
 button.g{background:#ffffff26;color:#fff;padding:6px 10px;font-size:13px}
 button.k{width:38px;height:38px;padding:0;border-radius:50%;border:2.5px dashed #fffb;color:#fff;font-size:12px;box-shadow:0 2px 4px #0006;transition:transform .1s}
 button.k:active:not(:disabled){transform:scale(.92)}
-.k[data-v="5"]{background:#b3282d}
-.k[data-v="25"]{background:#1f5fa8}
-.k[data-v="100"]{background:#1d1d1d}
-.k[data-v="500"]{background:#6b2f8a}
-.k[data-v="1000"]{background:#009fe3;font-size:10px}
-.k[data-v="5000"]{background:#d45d12;font-size:10px}
+.k[data-v="5"]{background:#b3282d}.k[data-v="25"]{background:#1f5fa8}.k[data-v="100"]{background:#1d1d1d}
+.k[data-v="500"]{background:#6b2f8a}.k[data-v="1000"]{background:#009fe3;font-size:10px}.k[data-v="5000"]{background:#d45d12;font-size:10px}
 .notice{padding:9px 12px;border-radius:10px;font-size:14px;margin:10px 0;font-weight:500}
 .notice.err{background:#c0392b1f;color:var(--red);border:1px solid #c0392b55}
 .notice.ok{background:#1e874b1f;color:var(--green);border:1px solid #1e874b55}
@@ -98,259 +84,109 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .topbar-mid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}
 
-/* --- Table de Blackjack en demi-cercle (style casino) --- */
+/* Table demi-cercle */
 .table-shell{position:relative;padding-bottom:8px}
 .table{
   position:relative;
   background:radial-gradient(ellipse 85% 95% at 50% 8%,#1c8d64 0%,#0f6243 52%,#073c27 100%);
   border:14px solid #3c2214;
   border-radius:36px 36px 50% 50% / 36px 36px 185px 185px;
-  padding:14px 24px 92px;
-  color:#fff;
-  box-shadow:
-    inset 0 0 0 2px #009fe399,
-    inset 0 12px 36px rgba(0,0,0,.48),
-    0 16px 40px rgba(0,0,0,.45);
+  padding:14px 24px 92px;color:#fff;
+  box-shadow:inset 0 0 0 2px #009fe399,inset 0 12px 36px rgba(0,0,0,.48),0 16px 40px rgba(0,0,0,.45);
   overflow:hidden;
 }
 .table::before{
-  content:'';
-  position:absolute;
-  inset:12px 18px 26px;
+  content:'';position:absolute;inset:12px 18px 26px;
   border-radius:26px 26px 50% 50% / 26px 26px 158px 158px;
-  border:1.5px solid rgba(0,159,227,.38);
-  pointer-events:none;
+  border:1.5px solid rgba(0,159,227,.38);pointer-events:none;
 }
 .dealer-rack{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:6px;
-  width:fit-content;
-  margin:0 auto 10px;
-  padding:5px 12px;
-  border-radius:10px;
-  background:linear-gradient(#1f120b,#311d11);
-  border:1px solid #009fe380;
-  box-shadow:inset 0 2px 6px #000a,0 2px 6px #0005;
+  display:flex;justify-content:center;align-items:center;gap:6px;width:fit-content;margin:0 auto 10px;
+  padding:5px 12px;border-radius:10px;background:linear-gradient(#1f120b,#311d11);
+  border:1px solid #009fe380;box-shadow:inset 0 2px 6px #000a,0 2px 6px #0005;
 }
 .rack-col{
-  width:24px;
-  height:14px;
-  border-radius:3px;
+  width:24px;height:14px;border-radius:3px;
   background:repeating-linear-gradient(90deg,var(--rc) 0 4px,rgba(255,255,255,.55) 4px 5px);
   box-shadow:inset 0 1px 2px #fff4,0 1px 2px #0008;
 }
 .dl{text-align:center;position:relative;z-index:2}
 .dl .cards{justify-content:center}
 .lab{font-weight:700;font-size:17px;text-shadow:0 1px 3px #0007}
-.felt-arc{
-  display:block;
-  width:min(100%,860px);
-  height:74px;
-  margin:0 auto -4px;
-  pointer-events:none;
-  position:relative;
-  z-index:1;
+.dealer-avatar{
+  width:78px;height:78px;margin:6px auto 8px;border-radius:50%;padding:3px;
+  background:linear-gradient(135deg,#38bdf8,#007db3);
+  box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.16);
 }
-.felt-arc text{
-  fill:#7cd4f8dd;
-  font:italic 700 13px Georgia,serif;
-  letter-spacing:.1em;
-}
-.pl{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(195px,1fr));
-  gap:14px 10px;
-  position:relative;
-  z-index:2;
-}
-.seat-slot{
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:12px;
-}
+.dealer-avatar img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;object-position:center 22%}
+.felt-arc{display:block;width:min(100%,860px);height:74px;margin:0 auto -4px;pointer-events:none;position:relative;z-index:1}
+.felt-arc text{fill:#7cd4f8dd;font:italic 700 13px Georgia,serif;letter-spacing:.1em}
+.pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:14px 10px;position:relative;z-index:2}
+.seat-slot{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 @media(min-width:900px){
-  .pl.arc{
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-    gap:10px;
-    padding:0 10px 10px;
-  }
-  .pl.arc .seat-slot{
-    flex:1 1 0;
-    min-width:155px;
-    max-width:215px;
-    margin-top:var(--arc-y,0px);
-    transform:rotate(var(--arc-r,0deg));
-    transform-origin:top center;
-  }
+  .pl.arc{display:flex;justify-content:center;align-items:flex-start;gap:10px;padding:0 10px 10px}
+  .pl.arc .seat-slot{flex:1 1 0;min-width:155px;max-width:215px;margin-top:var(--arc-y,0px);transform:rotate(var(--arc-r,0deg));transform-origin:top center}
 }
 @media(max-width:899px){
-  .table{
-    border-width:10px;
-    border-radius:26px 26px 46% 46% / 26px 26px 56px 56px;
-    padding:14px 14px 54px;
-  }
+  .table{border-width:10px;border-radius:26px 26px 46% 46% / 26px 26px 56px 56px;padding:14px 14px 54px}
+  .dealer-avatar{width:64px;height:64px}
   .felt-arc{height:54px}
 }
-.p{
-  background:rgba(0,0,0,.24);
-  border:2px solid rgba(255,255,255,.08);
-  border-radius:16px;
-  padding:10px;
-  min-height:110px;
-  transition:border-color .2s,box-shadow .2s;
-}
+.p{background:rgba(0,0,0,.24);border:2px solid rgba(255,255,255,.08);border-radius:16px;padding:10px;min-height:110px;transition:border-color .2s,box-shadow .2s}
 .p.me-seat{background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.32)}
 .p.act{border-color:var(--gold);box-shadow:0 0 0 3px #009fe366}
-.p.out{opacity:.55}
+.p.out{opacity:.82}
 .nm{font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:15px}
 .nm .badge.acc{background:#009fe344;color:#fff;border-color:#009fe3aa}
 .nm .badge.gst{background:#ffffff22;color:#ffffffcc}
 .mut{font-size:13px;opacity:.88}
 .cards{display:flex;flex-wrap:wrap;gap:5px;min-height:56px;margin-top:6px}
 
-/* --- Cercles de mise peints directement sur le tapis vert & piles de jetons 3D --- */
-.felt-bet-zone{
-  display:flex;
-  justify-content:center;
-  align-items:flex-end;
-  gap:10px;
-  min-height:74px;
-  padding:4px 4px 6px;
-  position:relative;
-}
+/* Cercles de mise & jetons 3D */
+.felt-bet-zone{display:flex;justify-content:center;align-items:flex-end;gap:10px;min-height:74px;padding:4px 4px 6px;position:relative}
 .felt-circle{
-  position:relative;
-  display:inline-flex;
-  align-items:flex-end;
-  justify-content:center;
-  min-width:84px;
-  min-height:60px;
-  padding:10px 14px 12px;
-  border-radius:50%;
+  position:relative;display:inline-flex;align-items:flex-end;justify-content:center;
+  min-width:84px;min-height:60px;padding:10px 14px 12px;border-radius:50%;
   border:2px solid rgba(0,159,227,.55);
-  box-shadow:
-    inset 0 0 0 4px rgba(0,0,0,.08),
-    inset 0 0 0 5.5px rgba(255,255,255,.15),
-    0 2px 6px rgba(0,0,0,.18);
+  box-shadow:inset 0 0 0 4px rgba(0,0,0,.08),inset 0 0 0 5.5px rgba(255,255,255,.15),0 2px 6px rgba(0,0,0,.18);
   background:radial-gradient(ellipse at 50% 62%,rgba(0,0,0,.14),rgba(0,0,0,.02) 72%);
   transition:border-color .2s,box-shadow .2s,opacity .2s;
 }
-.felt-circle.empty-bet{
-  align-items:center;
-  border-style:dashed;
-  border-color:rgba(255,255,255,.32);
-  box-shadow:inset 0 0 0 4px rgba(0,0,0,.05);
-}
-.felt-circle.confirmed{
-  border-color:#009fe3dd;
-  box-shadow:
-    inset 0 0 12px rgba(0,159,227,.24),
-    inset 0 0 0 4px rgba(0,0,0,.08),
-    0 0 12px rgba(0,159,227,.22);
-}
-.felt-circle.cur{
-  border-color:#7cd4f8;
-  box-shadow:
-    inset 0 0 14px rgba(0,159,227,.32),
-    0 0 16px rgba(0,159,227,.5);
-}
-.felt-circle.win{
-  border-color:#3bd177;
-  background:radial-gradient(ellipse at 50% 62%,rgba(46,158,91,.35),rgba(46,158,91,.06) 75%);
-  box-shadow:0 0 18px rgba(46,158,91,.55),inset 0 0 10px rgba(46,158,91,.3);
-}
-.felt-circle.lose{
-  border-style:dashed;
-  border-color:rgba(255,255,255,.22);
-  opacity:.42;
-}
-.felt-circle.push{
-  border-color:#b8c7be;
-  box-shadow:inset 0 0 10px rgba(255,255,255,.16);
-}
-.felt-empty-lbl{
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  color:rgba(255,255,255,.45);
-  user-select:none;
-}
-.chip-stacks{
-  display:flex;
-  align-items:flex-end;
-  justify-content:center;
-  gap:4px;
-  filter:drop-shadow(0 5px 4px rgba(0,0,0,.55));
-}
+.felt-circle.empty-bet{align-items:center;border-style:dashed;border-color:rgba(255,255,255,.32);box-shadow:inset 0 0 0 4px rgba(0,0,0,.05)}
+.felt-circle.confirmed{border-color:#009fe3dd;box-shadow:inset 0 0 12px rgba(0,159,227,.24),inset 0 0 0 4px rgba(0,0,0,.08),0 0 12px rgba(0,159,227,.22)}
+.felt-circle.cur{border-color:#7cd4f8;box-shadow:inset 0 0 14px rgba(0,159,227,.32),0 0 16px rgba(0,159,227,.5)}
+.felt-circle.win{border-color:#3bd177;background:radial-gradient(ellipse at 50% 62%,rgba(46,158,91,.35),rgba(46,158,91,.06) 75%);box-shadow:0 0 18px rgba(46,158,91,.55),inset 0 0 10px rgba(46,158,91,.3)}
+.felt-circle.lose{border-style:dashed;border-color:rgba(255,255,255,.22);opacity:.42}
+.felt-circle.push{border-color:#b8c7be;box-shadow:inset 0 0 10px rgba(255,255,255,.16)}
+.felt-empty-lbl{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);user-select:none}
+.chip-stacks{display:flex;align-items:flex-end;justify-content:center;gap:4px;filter:drop-shadow(0 5px 4px rgba(0,0,0,.55))}
 .chip-col{position:relative;width:28px;flex-shrink:0}
 .chip-mini{
-  position:absolute;
-  left:0;
-  width:28px;
-  height:21px;
-  border-radius:50%;
-  border:2px dashed rgba(255,255,255,.86);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font:800 8.5px/1 system-ui,sans-serif;
-  letter-spacing:-.02em;
-  color:#fff;
-  box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 1.5px rgba(255,255,255,.4);
-  user-select:none;
+  position:absolute;left:0;width:28px;height:21px;border-radius:50%;
+  border:2px dashed rgba(255,255,255,.86);display:flex;align-items:center;justify-content:center;
+  font:800 8.5px/1 system-ui,sans-serif;letter-spacing:-.02em;color:#fff;
+  box-shadow:0 3px 0 rgba(0,0,0,.58),inset 0 1px 1.5px rgba(255,255,255,.4);user-select:none;
 }
-.chip-mini.d5000{background:radial-gradient(circle at 35% 30%,#f2842e,#a84106);color:#fff;border-color:#ffe3cc}
-.chip-mini.d1000{background:radial-gradient(circle at 35% 30%,#38bdf8,#007db3);color:#fff;border-color:#d8f3ff}
+.chip-mini.d5000{background:radial-gradient(circle at 35% 30%,#f2842e,#a84106);border-color:#ffe3cc}
+.chip-mini.d1000{background:radial-gradient(circle at 35% 30%,#38bdf8,#007db3);border-color:#d8f3ff}
 .chip-mini.d500{background:radial-gradient(circle at 35% 30%,#8a43b0,#552270)}
 .chip-mini.d100{background:radial-gradient(circle at 35% 30%,#383838,#111)}
 .chip-mini.d25{background:radial-gradient(circle at 35% 30%,#2d79cf,#16457d)}
 .chip-mini.d5{background:radial-gradient(circle at 35% 30%,#d63a40,#8d1c20)}
 .chip-mini.d1{background:radial-gradient(circle at 35% 30%,#f5f1e6,#cbc4b2);color:#222;border-color:#555}
 .chip-mini.pop{animation:chipDrop .32s cubic-bezier(.2,.9,.3,1) both}
-@keyframes chipDrop{
-  0%{transform:translateY(-18px) scale(.8);opacity:0}
-  70%{transform:translateY(1px) scale(1.07);opacity:1}
-  100%{transform:translateY(0) scale(1);opacity:1}
-}
-.chip-mul{
-  position:absolute;
-  top:-7px;
-  right:-6px;
-  font-size:9px;
-  font-weight:800;
-  padding:1px 4px;
-  border-radius:99px;
-  background:#141c18;
-  color:#8ee0ff;
-  border:1px solid var(--gold);
-  line-height:1.2;
-  z-index:3;
-}
+@keyframes chipDrop{0%{transform:translateY(-18px) scale(.8);opacity:0}70%{transform:translateY(1px) scale(1.07);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+.chip-mul{position:absolute;top:-7px;right:-6px;font-size:9px;font-weight:800;padding:1px 4px;border-radius:99px;background:#141c18;color:#8ee0ff;border:1px solid var(--gold);line-height:1.2;z-index:3}
 .felt-amt{
-  position:absolute;
-  bottom:-10px;
-  left:50%;
-  transform:translateX(-50%);
-  white-space:nowrap;
-  font:800 11.5px/1 system-ui,sans-serif;
-  font-variant-numeric:tabular-nums;
-  padding:3px 8px;
-  border-radius:99px;
-  background:rgba(7,32,22,.92);
-  color:#8ee0ff;
-  border:1px solid rgba(0,159,227,.75);
-  box-shadow:0 2px 5px rgba(0,0,0,.45);
+  position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font:800 11.5px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  padding:3px 8px;border-radius:99px;background:rgba(7,32,22,.92);color:#8ee0ff;
+  border:1px solid rgba(0,159,227,.75);box-shadow:0 2px 5px rgba(0,0,0,.45);
 }
 .felt-circle.win .felt-amt{color:#9bf5bd;border-color:#2e9e5b}
 .felt-circle.lose .felt-amt{color:#ffb3ad;border-color:#b3382c}
 
-/* --- Cartes & Animation 3D de retournement (~1.15s) --- */
+/* Cartes 3D (~1.15s) */
 .c-wrap{width:38px;height:54px;perspective:720px;display:inline-block}
 .c-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
 .c-inner.flip{animation:cardFlip 1.15s cubic-bezier(.22,.82,.28,1) both}
@@ -365,18 +201,8 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .c-face{background:#fffdf6;color:#1b1b1b;font:700 15px/1 Georgia,serif;transform:rotateY(0deg)}
 .c-face.r{color:var(--red)}
 .c-face small{font-size:17px}
-.c-back{
-  background:repeating-linear-gradient(135deg,#183654,#183654 4px,#234d76 4px,#234d76 8px);
-  border:2px solid #fffdf6;
-  transform:rotateY(180deg);
-}
-.c-back::after{
-  content:'♦';
-  color:#009fe3;
-  font-size:15px;
-  line-height:1;
-  text-shadow:0 1px 2px #0009;
-}
+.c-back{background:repeating-linear-gradient(135deg,#183654,#183654 4px,#234d76 4px,#234d76 8px);border:2px solid #fffdf6;transform:rotateY(180deg)}
+.c-back::after{content:'♦';color:#009fe3;font-size:15px;line-height:1;text-shadow:0 1px 2px #0009}
 .c.e{width:38px;height:54px;border-radius:6px;background:none;border:2px dashed #fff5;box-shadow:none}
 @media(prefers-reduced-motion:reduce){.c-inner.flip,.chip-mini.pop{animation:none}}
 
@@ -385,22 +211,10 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
 .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff3}
 .tag.win{background:#2e9e5b}.tag.lose{background:#b3382c}.tag.push{background:#7d8a82}
-
-/* --- Console d'action sous le bord arrondi de la table --- */
 .ctl{
-  position:sticky;
-  bottom:8px;
-  max-width:740px;
-  margin:-30px auto 0;
-  padding:12px 18px;
-  text-align:center;
-  color:#fff;
-  background:rgba(13,44,32,.94);
-  backdrop-filter:blur(6px);
-  border:2px solid #009fe3aa;
-  border-radius:20px;
-  box-shadow:0 10px 28px rgba(0,0,0,.45);
-  z-index:10;
+  position:sticky;bottom:8px;max-width:740px;margin:-30px auto 0;padding:12px 18px;text-align:center;color:#fff;
+  background:rgba(13,44,32,.94);backdrop-filter:blur(6px);border:2px solid #009fe3aa;border-radius:20px;
+  box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:10;
 }
 .msg{font-weight:600;margin-bottom:8px}.ctl button{margin:3px}
 .cd-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;background:#0005;color:#7cd4f8;font-size:13px;font-variant-numeric:tabular-nums}
@@ -413,7 +227,7 @@ table.lb tr:last-child td{border-bottom:0}
 .empty{color:var(--mut);font-size:14px;margin:8px 0}
 details{margin-top:16px;color:var(--mut)}summary{cursor:pointer;font-weight:600;color:var(--ink)}
 
-/* --- Modale Roue de la Fortune --- */
+/* Modale Roue 24h */
 .modal-bg{position:fixed;inset:0;background:#000a;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:100}
 .modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:430px;width:100%;text-align:center;box-shadow:0 20px 60px #0008;position:relative}
 .modal h3{margin:0 0 4px;font:700 22px Georgia,serif}
@@ -447,6 +261,7 @@ details{margin-top:16px;color:var(--mut)}summary{cursor:pointer;font-weight:600;
       <li><strong>Tables en ligne :</strong> connectez votre compte et rejoignez une table en cours ou créez votre propre table. Si une manche est en cours, vous jouez automatiquement dès la suivante.</li>
       <li><strong>Anti-blocage :</strong> 15 secondes pour confirmer sa mise une fois la première mise posée, et 25 secondes pour jouer son tour. En cas d’inactivité, la main reste automatiquement.</li>
       <li><strong>Roue de la fortune (toutes les 24h) :</strong> gagnez 100, 200, 300, 400, 500 ou le <strong>Jackpot de 1 000 crédits</strong>.</li>
+      <li><strong>Recharge à 0 crédit :</strong> si vous tombez à 0 crédit, une option vous permet de récupérer <strong>+1 000 crédits</strong> (« aller rejoue un peu »).</li>
       <li>Six jeux de 52 cartes ; le sabot est rebattu quand il reste moins d’un quart des cartes.</li>
       <li>Le croupier ne reçoit qu’une carte au départ (pas de carte cachée), tire jusqu’à 16 et reste sur tous les 17. S’il fait blackjack, les mises doublées ou séparées sont perdues aussi ; votre propre blackjack est alors une égalité.</li>
       <li>Blackjack payé 3 pour 2. Mise minimale : 5 crédits.</li>
@@ -484,6 +299,7 @@ const CHIP_DENOMS = [
 const WHEEL_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const START_POINTS = 1000;
 const RELOAD_POINTS = 500;
+const ZERO_RELOAD_POINTS = 1000;
 const MAX_LOCAL_PLAYERS = 10;
 
 const $ = s => document.querySelector(s);
@@ -499,11 +315,30 @@ const val = h => {
   return { t, soft: a > 0 };
 };
 
+function reloadInfo(pts) {
+  if (Number(pts) <= 0) {
+    return {
+      amount: ZERO_RELOAD_POINTS,
+      btn: 'aller rejoue un peu (+1 000)',
+      msg: 'aller rejoue un peu (+1 000 crédits)'
+    };
+  }
+  return {
+    amount: RELOAD_POINTS,
+    btn: `Recharger +${RELOAD_POINTS}`,
+    msg: `+${RELOAD_POINTS} crédits ajoutés à votre compte.`
+  };
+}
+
 let lastChipPop = null;
 
 function dealerRackHtml() {
   const cols = ['#b3282d','#b3282d','#1f5fa8','#1f5fa8','#1d1d1d','#6b2f8a','#009fe3','#d45d12'];
   return `<div class="dealer-rack" aria-hidden="true">${cols.map(c => `<span class="rack-col" style="--rc:${c}"></span>`).join('')}</div>`;
+}
+
+function dealerAvatarHtml() {
+  return `<div class="dealer-avatar"><img src="channels4_profile.jpg" alt="Croupier" onerror="this.parentElement.style.display='none'"></div>`;
 }
 
 function feltArcHtml(uid, text) {
@@ -517,15 +352,9 @@ function feltArcHtml(uid, text) {
 function seatArcStyle(idx, total) {
   if (total > 6) return '';
   if (total <= 1) return ' style="--arc-y:16px;--arc-r:0deg"';
-  if (total === 2) {
-    const r = idx === 0 ? 3.5 : -3.5;
-    return ` style="--arc-y:14px;--arc-r:${r}deg"`;
-  }
-  const mid = (total - 1) / 2;
-  const d = (idx - mid) / mid;
-  const arcY = Math.round((1 - d * d) * 44);
-  const rot = (-d * 5.2).toFixed(1);
-  return ` style="--arc-y:${arcY}px;--arc-r:${rot}deg"`;
+  if (total === 2) return ` style="--arc-y:14px;--arc-r:${idx === 0 ? 3.5 : -3.5}deg"`;
+  const mid = (total - 1) / 2, d = (idx - mid) / mid;
+  return ` style="--arc-y:${Math.round((1 - d * d) * 44)}px;--arc-r:${(-d * 5.2).toFixed(1)}deg"`;
 }
 
 function splitIntoChips(amount) {
@@ -533,10 +362,7 @@ function splitIntoChips(amount) {
   const stacks = [];
   for (const d of CHIP_DENOMS) {
     const count = Math.floor(rem / d.v);
-    if (count > 0) {
-      stacks.push({ ...d, count });
-      rem -= count * d.v;
-    }
+    if (count > 0) { stacks.push({ ...d, count }); rem -= count * d.v; }
   }
   return stacks;
 }
@@ -546,9 +372,7 @@ function renderFeltCircleHtml(amount, opts = {}) {
   const st = opts.status ? ' ' + opts.status : '';
   const cur = opts.cur ? ' cur' : '';
   if (valNum <= 0) {
-    return `<div class="felt-circle empty-bet${st}">
-      <span class="felt-empty-lbl">${esc(opts.emptyLabel || 'MISE')}</span>
-    </div>`;
+    return `<div class="felt-circle empty-bet${st}"><span class="felt-empty-lbl">${esc(opts.emptyLabel || 'MISE')}</span></div>`;
   }
   const stacks = splitIntoChips(valNum);
   const popActive = lastChipPop && (Date.now() - lastChipPop.ts < 550) && lastChipPop.key === opts.popKey;
@@ -564,16 +388,10 @@ function renderFeltCircleHtml(amount, opts = {}) {
       const doPop = isTop && targetDenom === stItem.v;
       return `<span class="chip-mini ${stItem.cls}${doPop ? ' pop' : ''}" style="bottom:${idx * 4}px">${isTop ? stItem.lbl : ''}</span>`;
     }).join('');
-    return `<div class="chip-col" style="height:${h}px" title="${stItem.count} × ${stItem.v}">
-      ${discs}
-      ${stItem.count > 5 ? `<span class="chip-mul">×${stItem.count}</span>` : ''}
-    </div>`;
+    return `<div class="chip-col" style="height:${h}px" title="${stItem.count} × ${stItem.v}">${discs}${stItem.count > 5 ? `<span class="chip-mul">×${stItem.count}</span>` : ''}</div>`;
   }).join('');
 
-  return `<div class="felt-circle${st}${cur}">
-    <div class="chip-stacks">${cols}</div>
-    <span class="felt-amt">${fmt(valNum)}</span>
-  </div>`;
+  return `<div class="felt-circle${st}${cur}"><div class="chip-stacks">${cols}</div><span class="felt-amt">${fmt(valNum)}</span></div>`;
 }
 
 function renderCardHtml(c, flip = false) {
@@ -593,15 +411,11 @@ const nowServerMs = () => Date.now() + serverTimeOffset;
 function wheelRemainingMs(lastWheelAt) {
   if (!lastWheelAt) return 0;
   const last = Date.parse(lastWheelAt);
-  if (Number.isNaN(last)) return 0;
-  return Math.max(0, last + WHEEL_COOLDOWN_MS - nowServerMs());
+  return Number.isNaN(last) ? 0 : Math.max(0, last + WHEEL_COOLDOWN_MS - nowServerMs());
 }
 function fmtCountdown(ms) {
   const s = Math.ceil(ms / 1000);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  return `${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`;
+  return `${String(Math.floor(s / 3600)).padStart(2,'0')}h ${String(Math.floor((s % 3600) / 60)).padStart(2,'0')}m ${String(s % 60).padStart(2,'0')}s`;
 }
 
 function setDbStatus(ok, text) {
@@ -626,67 +440,30 @@ function hashPin(idKey, pin) {
 
 function validateId(raw) {
   const id = raw.trim();
-  if (!/^[a-zA-Z0-9._-]{2,20}$/.test(id)) {
-    return { err: 'L’identifiant doit contenir entre 2 et 20 caractères (lettres, chiffres, ., _, -).' };
-  }
+  if (!/^[a-zA-Z0-9._-]{2,20}$/.test(id)) return { err: 'L’identifiant doit contenir entre 2 et 20 caractères (lettres, chiffres, ., _, -).' };
   return { id, key: id.toLowerCase() };
 }
 const validatePin = pin => /^\d{6}$/.test(pin);
 
-/* ============================================================
-   ÉTAT GLOBAL (MODE EN LIGNE + MODE LOCAL + CLASSEMENTS)
-   ============================================================ */
-let appView = 'online-lobby';
-let authTab = 'login';
-let authNotice = null;
-let authBusy = false;
-
+/* État global */
+let appView = 'online-lobby', authTab = 'login', authNotice = null, authBusy = false;
 let myAccount = null;
 
-let onlineRooms = [];
-let onlineRoomsLoaded = false;
-let onlineNotice = null;
-let mpTable = null;
-let mpChannel = null;
-let mpPollTimer = null;
-let mpTickLock = false;
-let mpActionBusy = false;
-let mpBetDraft = 25;
-let mpLastPhase = null;
-let mpLastStateSig = '';
-let showLbInGame = false;
+let onlineRooms = [], onlineRoomsLoaded = false, onlineNotice = null;
+let mpTable = null, mpChannel = null, mpPollTimer = null;
+let mpTickLock = false, mpActionBusy = false, mpBetDraft = 25;
+let mpLastPhase = null, mpLastStateSig = '', showLbInGame = false;
+let mpSeenCards = { dealer: 0, seats: {} }, mpFlipKeys = new Set();
+let mpRevealActive = false, mpDealerShown = 0, mpRevealToken = 0, mpEndGraceUntil = 0;
 
-let mpSeenCards = { dealer: 0, seats: {} };
-let mpFlipKeys = new Set();
-let mpRevealActive = false;
-let mpDealerShown = 0;
-let mpRevealToken = 0;
-let mpEndGraceUntil = 0;
+let seated = [], G = { ph: 'setup' }, syncQueue = Promise.resolve();
+let selectedLbCat = 'ALL', leaderboardData = [], leaderboardLoaded = false, leaderboardError = null;
+let wheelState = { open: false, target: null, spinning: false, angle: 0, resultText: '', isJackpot: false, errorText: '' };
 
-let seated = [];
-let G = { ph: 'setup' };
-let syncQueue = Promise.resolve();
-
-let selectedLbCat = 'ALL';
-let leaderboardData = [];
-let leaderboardLoaded = false;
-let leaderboardError = null;
-
-let wheelState = {
-  open: false,
-  target: null,
-  spinning: false,
-  angle: 0,
-  resultText: '',
-  isJackpot: false,
-  errorText: ''
-};
-
-/* --- Classements --- */
+/* Classements */
 async function fetchLeaderboard() {
   if (!sb) { setDbStatus(false, 'Connexion impossible'); return; }
-  const catParam = selectedLbCat === 'ALL' ? null : selectedLbCat;
-  const { data, error } = await sb.rpc('pbj_leaderboard', { p_category: catParam });
+  const { data, error } = await sb.rpc('pbj_leaderboard', { p_category: selectedLbCat === 'ALL' ? null : selectedLbCat });
   if (error) {
     leaderboardError = 'Impossible de charger le classement.';
     setDbStatus(false, 'Erreur Supabase');
@@ -694,12 +471,8 @@ async function fetchLeaderboard() {
     leaderboardError = null;
     leaderboardLoaded = true;
     leaderboardData = (data || []).map(r => ({
-      id: r.id,
-      category: r.category || '—',
-      points: Number(r.points),
-      hands: Number(r.hands || 0),
-      wins: Number(r.wins || 0),
-      blackjacks: Number(r.blackjacks || 0)
+      id: r.id, category: r.category || '—', points: Number(r.points),
+      hands: Number(r.hands || 0), wins: Number(r.wins || 0), blackjacks: Number(r.blackjacks || 0)
     }));
     setDbStatus(true, 'Synchronisé en ligne');
   }
@@ -712,14 +485,8 @@ function leaderboardSectionHtml() {
     `<button type="button" class="${selectedLbCat === 'ALL' ? 'on' : ''}" data-lb-cat="ALL">Général</button>`,
     ...CATEGORIES.map(c => `<button type="button" class="${selectedLbCat === c ? 'on' : ''}" data-lb-cat="${c}">${c}</button>`)
   ].join('');
-  const title = selectedLbCat === 'ALL' ? 'Classement général' : `Classement — ${selectedLbCat}`;
-  return `
-    <div class="panel-head">
-      <h2>${title}</h2>
-      <button type="button" class="sec" data-refresh-lb="1">Actualiser</button>
-    </div>
-    <div class="cat-tabs" role="tablist">${tabs}</div>
-    <div id="lb-box">${leaderboardTableHtml()}</div>`;
+  return `<div class="panel-head"><h2>${selectedLbCat === 'ALL' ? 'Classement général' : `Classement — ${selectedLbCat}`}</h2><button type="button" class="sec" data-refresh-lb="1">Actualiser</button></div>
+    <div class="cat-tabs" role="tablist">${tabs}</div><div id="lb-box">${leaderboardTableHtml()}</div>`;
 }
 
 function leaderboardTableHtml() {
@@ -731,45 +498,24 @@ function leaderboardTableHtml() {
       ? '<p class="empty">Aucun compte enregistré pour le moment.</p>'
       : `<p class="empty">Aucun joueur classé dans la catégorie <b>${esc(selectedLbCat)}</b> pour le moment.</p>`;
   }
-  const showCatCol = selectedLbCat === 'ALL';
+  const showCat = selectedLbCat === 'ALL';
   return `<div class="lb-wrap"><table class="lb">
-    <thead><tr>
-      <th>#</th>
-      <th>Identifiant</th>
-      ${showCatCol ? '<th>Catégorie</th>' : ''}
-      <th class="num">Crédits</th>
-      <th class="num">Mains</th>
-      <th class="num">Victoires</th>
-      <th class="num">Blackjacks</th>
-    </tr></thead>
+    <thead><tr><th>#</th><th>Identifiant</th>${showCat ? '<th>Catégorie</th>' : ''}<th class="num">Crédits</th><th class="num">Mains</th><th class="num">Victoires</th><th class="num">Blackjacks</th></tr></thead>
     <tbody>${leaderboardData.map((a, i) => `<tr>
-      <td><b>${i + 1}</b></td>
-      <td>${esc(a.id)}</td>
-      ${showCatCol ? `<td><span class="badge cat">${esc(a.category)}</span></td>` : ''}
-      <td class="num"><b>${fmt(a.points)}</b></td>
-      <td class="num">${a.hands}</td>
-      <td class="num">${a.wins}</td>
-      <td class="num">${a.blackjacks}</td>
-    </tr>`).join('')}</tbody>
-  </table></div>`;
+      <td><b>${i + 1}</b></td><td>${esc(a.id)}</td>
+      ${showCat ? `<td><span class="badge cat">${esc(a.category)}</span></td>` : ''}
+      <td class="num"><b>${fmt(a.points)}</b></td><td class="num">${a.hands}</td><td class="num">${a.wins}</td><td class="num">${a.blackjacks}</td>
+    </tr>`).join('')}</tbody></table></div>`;
 }
 
-/* ============================================================
-   AUTHENTIFICATION (PARTAGÉE EN LIGNE / LOCAL)
-   ============================================================ */
+/* Authentification */
 async function handleLogin(idRaw, pin, targetMode) {
   if (!sb) { authNotice = { type: 'err', text: 'Impossible de joindre Supabase.' }; return renderCurrentView(); }
-  if (targetMode === 'local' && seated.length >= MAX_LOCAL_PLAYERS) {
-    authNotice = { type: 'err', text: `La table est complète (${MAX_LOCAL_PLAYERS} joueurs max).` };
-    return renderCurrentView();
-  }
+  if (targetMode === 'local' && seated.length >= MAX_LOCAL_PLAYERS) { authNotice = { type: 'err', text: `Table complète (${MAX_LOCAL_PLAYERS} max).` }; return renderCurrentView(); }
   const v = validateId(idRaw);
   if (v.err) { authNotice = { type: 'err', text: v.err }; return renderCurrentView(); }
   if (!validatePin(pin)) { authNotice = { type: 'err', text: 'Le code doit contenir exactement 6 chiffres.' }; return renderCurrentView(); }
-  if (targetMode === 'local' && seated.some(p => p.accountKey === v.key)) {
-    authNotice = { type: 'err', text: `${v.id} est déjà assis à la table.` };
-    return renderCurrentView();
-  }
+  if (targetMode === 'local' && seated.some(p => p.accountKey === v.key)) { authNotice = { type: 'err', text: `${v.id} est déjà assis à la table.` }; return renderCurrentView(); }
 
   authBusy = true; authNotice = null; renderCurrentView();
   const pinHash = hashPin(v.key, pin);
@@ -780,16 +526,7 @@ async function handleLogin(idRaw, pin, targetMode) {
   if (data && data.error) { authNotice = { type: 'err', text: data.error }; return renderCurrentView(); }
 
   updateServerOffset(data.server_now);
-  const acc = {
-    name: data.id,
-    accountKey: data.id_key,
-    pinHash,
-    category: data.category || null,
-    lastWheelAt: data.last_wheel_at || null,
-    points: Number(data.points),
-    last: 25
-  };
-
+  const acc = { name: data.id, accountKey: data.id_key, pinHash, category: data.category || null, lastWheelAt: data.last_wheel_at || null, points: Number(data.points), last: 25 };
   if (targetMode === 'online') {
     myAccount = acc;
     authNotice = { type: 'ok', text: `Connecté en tant que ${acc.name} (${fmt(acc.points)} crédits).` };
@@ -798,7 +535,6 @@ async function handleLogin(idRaw, pin, targetMode) {
     if (!myAccount) myAccount = { ...acc };
     authNotice = { type: 'ok', text: `${acc.name} a rejoint la table locale (${fmt(acc.points)} crédits).` };
   }
-
   setDbStatus(true, 'Synchronisé en ligne');
   renderCurrentView();
   fetchLeaderboard();
@@ -806,10 +542,7 @@ async function handleLogin(idRaw, pin, targetMode) {
 
 async function handleRegister(idRaw, category, pin, pin2, targetMode) {
   if (!sb) { authNotice = { type: 'err', text: 'Impossible de joindre Supabase.' }; return renderCurrentView(); }
-  if (targetMode === 'local' && seated.length >= MAX_LOCAL_PLAYERS) {
-    authNotice = { type: 'err', text: `La table est complète (${MAX_LOCAL_PLAYERS} joueurs max).` };
-    return renderCurrentView();
-  }
+  if (targetMode === 'local' && seated.length >= MAX_LOCAL_PLAYERS) { authNotice = { type: 'err', text: `Table complète (${MAX_LOCAL_PLAYERS} max).` }; return renderCurrentView(); }
   const v = validateId(idRaw);
   if (v.err) { authNotice = { type: 'err', text: v.err }; return renderCurrentView(); }
   if (!CATEGORIES.includes(category)) { authNotice = { type: 'err', text: 'Veuillez sélectionner votre catégorie.' }; return renderCurrentView(); }
@@ -825,25 +558,10 @@ async function handleRegister(idRaw, category, pin, pin2, targetMode) {
   if (data && data.error) { authNotice = { type: 'err', text: data.error }; return renderCurrentView(); }
 
   updateServerOffset(data.server_now);
-  const acc = {
-    name: data.id,
-    accountKey: data.id_key,
-    pinHash,
-    category: data.category,
-    lastWheelAt: data.last_wheel_at || null,
-    points: Number(data.points),
-    last: 25
-  };
-
-  if (targetMode === 'online') {
-    myAccount = acc;
-    authNotice = { type: 'ok', text: `Compte « ${acc.name} » (${acc.category}) créé avec ${fmt(acc.points)} crédits !` };
-  } else {
-    seated.push(acc);
-    if (!myAccount) myAccount = { ...acc };
-    authNotice = { type: 'ok', text: `Compte « ${acc.name} » (${acc.category}) créé avec ${fmt(acc.points)} crédits !` };
-  }
-
+  const acc = { name: data.id, accountKey: data.id_key, pinHash, category: data.category, lastWheelAt: data.last_wheel_at || null, points: Number(data.points), last: 25 };
+  if (targetMode === 'online') myAccount = acc;
+  else { seated.push(acc); if (!myAccount) myAccount = { ...acc }; }
+  authNotice = { type: 'ok', text: `Compte « ${acc.name} » (${acc.category}) créé avec ${fmt(acc.points)} crédits !` };
   setDbStatus(true, 'Synchronisé en ligne');
   renderCurrentView();
   fetchLeaderboard();
@@ -851,11 +569,7 @@ async function handleRegister(idRaw, category, pin, pin2, targetMode) {
 
 async function handleAssignCategory(accObj, category) {
   if (!sb || !accObj || !accObj.accountKey || !CATEGORIES.includes(category)) return;
-  const { data, error } = await sb.rpc('pbj_set_category', {
-    p_id_key: accObj.accountKey,
-    p_pin_hash: accObj.pinHash,
-    p_category: category
-  });
+  const { data, error } = await sb.rpc('pbj_set_category', { p_id_key: accObj.accountKey, p_pin_hash: accObj.pinHash, p_category: category });
   if (error || (data && data.error)) {
     authNotice = { type: 'err', text: (data && data.error) || 'Erreur lors de l’enregistrement.' };
   } else {
@@ -868,37 +582,25 @@ async function handleAssignCategory(accObj, category) {
   renderCurrentView();
 }
 
-/* ============================================================
-   ROUE DE LA FORTUNE 24H
-   ============================================================ */
+/* Roue 24h */
 function getWheelAccount() {
   if (!wheelState.target) return null;
-  if (wheelState.target.mode === 'online') return myAccount;
-  return seated[wheelState.target.idx] || null;
+  return wheelState.target.mode === 'online' ? myAccount : (seated[wheelState.target.idx] || null);
 }
 
 function buildWheelSvg(angle) {
   const r = 100;
   const slices = WHEEL_SLICES.map((s, i) => {
-    const a1 = (-120 + i * 60) * Math.PI / 180;
-    const a2 = (-60 + i * 60) * Math.PI / 180;
-    const x1 = (r * Math.cos(a1)).toFixed(2), y1 = (r * Math.sin(a1)).toFixed(2);
-    const x2 = (r * Math.cos(a2)).toFixed(2), y2 = (r * Math.sin(a2)).toFixed(2);
-    return `
-      <path d="M 0 0 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#fff" stroke-width="2"/>
-      <g transform="rotate(${i * 60})">
-        <text x="0" y="-63" text-anchor="middle" dominant-baseline="middle" fill="${s.text}" font-weight="800" font-size="${s.val === 1000 ? '14' : '16'}" font-family="system-ui,sans-serif">${s.label}</text>
-      </g>`;
+    const a1 = (-120 + i * 60) * Math.PI / 180, a2 = (-60 + i * 60) * Math.PI / 180;
+    return `<path d="M 0 0 L ${(r*Math.cos(a1)).toFixed(2)} ${(r*Math.sin(a1)).toFixed(2)} A ${r} ${r} 0 0 1 ${(r*Math.cos(a2)).toFixed(2)} ${(r*Math.sin(a2)).toFixed(2)} Z" fill="${s.color}" stroke="#fff" stroke-width="2"/>
+      <g transform="rotate(${i * 60})"><text x="0" y="-63" text-anchor="middle" dominant-baseline="middle" fill="${s.text}" font-weight="800" font-size="${s.val === 1000 ? '14' : '16'}" font-family="system-ui,sans-serif">${s.label}</text></g>`;
   }).join('');
-
   const pegs = Array.from({ length: 12 }, (_, i) => {
     const a = (i * 30) * Math.PI / 180;
-    return `<circle cx="${(104 * Math.cos(a)).toFixed(1)}" cy="${(104 * Math.sin(a)).toFixed(1)}" r="2.6" fill="${i % 2 ? '#fff' : '#7cd4f8'}"/>`;
+    return `<circle cx="${(104*Math.cos(a)).toFixed(1)}" cy="${(104*Math.sin(a)).toFixed(1)}" r="2.6" fill="${i % 2 ? '#fff' : '#7cd4f8'}"/>`;
   }).join('');
-
   return `<svg id="wheel-svg" class="wheel-svg" viewBox="-112 -112 224 224" style="transform:rotate(${angle}deg)">
-    <circle cx="0" cy="0" r="109" fill="#3b2314" stroke="#009fe3" stroke-width="3"/>
-    ${pegs}${slices}
+    <circle cx="0" cy="0" r="109" fill="#3b2314" stroke="#009fe3" stroke-width="3"/>${pegs}${slices}
     <circle cx="0" cy="0" r="19" fill="#fbfcfb" stroke="#009fe3" stroke-width="4"/>
     <text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="#004875">24h</text>
   </svg>`;
@@ -908,47 +610,33 @@ function openWheelModal(target) {
   wheelState = { open: true, target, spinning: false, angle: 0, resultText: '', isJackpot: false, errorText: '' };
   renderWheelModal();
 }
-
 function closeWheelModal() {
   if (wheelState.spinning) return;
   wheelState.open = false;
   $('#wheel-modal').innerHTML = '';
 }
-
 function renderWheelModal() {
   if (!wheelState.open) { $('#wheel-modal').innerHTML = ''; return; }
   const p = getWheelAccount();
   if (!p) { wheelState.open = false; $('#wheel-modal').innerHTML = ''; return; }
-
-  const rem = wheelRemainingMs(p.lastWheelAt);
-  const canSpin = !wheelState.spinning && rem === 0;
-
-  $('#wheel-modal').innerHTML = `
-    <div class="modal-bg" id="wheel-bg">
-      <div class="modal" role="dialog" aria-modal="true" aria-label="Roue de la fortune">
-        <h3>Roue de la fortune</h3>
-        <p class="sub-m"><b>${esc(p.name)}</b> — Solde actuel : <b id="wheel-bal">${fmt(p.points)} crédits</b></p>
-        <div class="wheel-stage">
-          <div class="wheel-ptr"></div>
-          ${buildWheelSvg(wheelState.angle)}
-        </div>
-        <div class="wheel-res" id="wheel-res">
-          ${wheelState.errorText
-            ? `<div class="notice err" style="margin:0;width:100%">${esc(wheelState.errorText)}</div>`
-            : wheelState.resultText
-              ? `<div class="wheel-win${wheelState.isJackpot ? ' jackpot' : ''}">${esc(wheelState.resultText)}</div>`
-              : rem > 0
-                ? `<div class="mut">Prochain tour disponible dans <b data-wheel-modal-cd="1">${fmtCountdown(rem)}</b></div>`
-                : `<div class="mut">Tentez votre chance pour gagner jusqu’à 1 000 crédits !</div>`}
-        </div>
-        <div class="wheel-act">
-          <button type="button" id="spin-go"${canSpin ? '' : ' disabled'}>${wheelState.spinning ? 'La roue tourne…' : rem > 0 ? 'Déjà tournée (24h)' : 'Tourner la roue'}</button>
-          <button type="button" class="sec" id="wheel-close"${wheelState.spinning ? ' disabled' : ''}>Fermer</button>
-        </div>
-        <div class="wheel-legend">Lots : 100 • 200 • 300 • 400 • 500 • ★ Jackpot 1 000 crédits</div>
-      </div>
-    </div>`;
-
+  const rem = wheelRemainingMs(p.lastWheelAt), canSpin = !wheelState.spinning && rem === 0;
+  $('#wheel-modal').innerHTML = `<div class="modal-bg" id="wheel-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="Roue de la fortune">
+    <h3>Roue de la fortune</h3>
+    <p class="sub-m"><b>${esc(p.name)}</b> — Solde actuel : <b id="wheel-bal">${fmt(p.points)} crédits</b></p>
+    <div class="wheel-stage"><div class="wheel-ptr"></div>${buildWheelSvg(wheelState.angle)}</div>
+    <div class="wheel-res" id="wheel-res">${wheelState.errorText
+      ? `<div class="notice err" style="margin:0;width:100%">${esc(wheelState.errorText)}</div>`
+      : wheelState.resultText
+        ? `<div class="wheel-win${wheelState.isJackpot ? ' jackpot' : ''}">${esc(wheelState.resultText)}</div>`
+        : rem > 0
+          ? `<div class="mut">Prochain tour disponible dans <b data-wheel-modal-cd="1">${fmtCountdown(rem)}</b></div>`
+          : `<div class="mut">Tentez votre chance pour gagner jusqu’à 1 000 crédits !</div>`}</div>
+    <div class="wheel-act">
+      <button type="button" id="spin-go"${canSpin ? '' : ' disabled'}>${wheelState.spinning ? 'La roue tourne…' : rem > 0 ? 'Déjà tournée (24h)' : 'Tourner la roue'}</button>
+      <button type="button" class="sec" id="wheel-close"${wheelState.spinning ? ' disabled' : ''}>Fermer</button>
+    </div>
+    <div class="wheel-legend">Lots : 100 • 200 • 300 • 400 • 500 • ★ Jackpot 1 000 crédits</div>
+  </div></div>`;
   $('#wheel-close').onclick = closeWheelModal;
   $('#wheel-bg').onclick = e => { if (e.target.id === 'wheel-bg') closeWheelModal(); };
   $('#spin-go').onclick = spinWheel;
@@ -956,9 +644,7 @@ function renderWheelModal() {
 
 async function spinWheel() {
   const p = getWheelAccount();
-  if (!sb || !p || !p.accountKey || wheelState.spinning) return;
-  if (wheelRemainingMs(p.lastWheelAt) > 0) return;
-
+  if (!sb || !p || !p.accountKey || wheelState.spinning || wheelRemainingMs(p.lastWheelAt) > 0) return;
   wheelState.spinning = true; wheelState.errorText = ''; wheelState.resultText = '';
   const spinBtn = $('#spin-go'), closeBtn = $('#wheel-close'), resBox = $('#wheel-res');
   if (spinBtn) { spinBtn.disabled = true; spinBtn.textContent = 'Tirage en cours…'; }
@@ -967,28 +653,21 @@ async function spinWheel() {
 
   await syncQueue;
   const { data, error } = await sb.rpc('pbj_spin_wheel', { p_id_key: p.accountKey, p_pin_hash: p.pinHash });
-
   if (error || (data && data.error)) {
     wheelState.spinning = false;
     if (data && data.server_now) updateServerOffset(data.server_now);
     if (data && data.last_wheel_at) p.lastWheelAt = data.last_wheel_at;
     wheelState.errorText = (data && data.error) || 'Erreur lors du tirage.';
-    renderWheelModal();
-    renderCurrentView();
-    return;
+    renderWheelModal(); renderCurrentView(); return;
   }
 
   updateServerOffset(data.server_now);
-  const prize = Number(data.prize);
-  const newPoints = Number(data.points);
-  const sliceIdx = WHEEL_SLICES.findIndex(s => s.val === prize);
-  const targetIdx = sliceIdx >= 0 ? sliceIdx : 0;
-
+  const prize = Number(data.prize), newPoints = Number(data.points);
+  const targetIdx = Math.max(0, WHEEL_SLICES.findIndex(s => s.val === prize));
   const jitter = Math.round((Math.random() - 0.5) * 32);
   const currentMod = ((wheelState.angle % 360) + 360) % 360;
   const targetMod = ((360 - targetIdx * 60 + jitter) % 360 + 360) % 360;
-  const delta = (targetMod - currentMod + 360) % 360;
-  wheelState.angle += 6 * 360 + delta;
+  wheelState.angle += 6 * 360 + ((targetMod - currentMod + 360) % 360);
 
   const svg = $('#wheel-svg');
   if (spinBtn) spinBtn.textContent = 'La roue tourne…';
@@ -996,46 +675,30 @@ async function spinWheel() {
     svg.style.transition = 'transform 4.6s cubic-bezier(0.12, 0.85, 0.14, 1)';
     requestAnimationFrame(() => { svg.style.transform = `rotate(${wheelState.angle}deg)`; });
   }
-
   await sl(4750);
 
-  p.points = newPoints;
-  p.lastWheelAt = data.last_wheel_at;
-  if (myAccount && myAccount.accountKey === p.accountKey) {
-    myAccount.points = newPoints; myAccount.lastWheelAt = data.last_wheel_at;
-  }
-  seated.forEach(s => {
-    if (s.accountKey === p.accountKey) { s.points = newPoints; s.lastWheelAt = data.last_wheel_at; }
-  });
+  p.points = newPoints; p.lastWheelAt = data.last_wheel_at;
+  if (myAccount && myAccount.accountKey === p.accountKey) { myAccount.points = newPoints; myAccount.lastWheelAt = data.last_wheel_at; }
+  seated.forEach(s => { if (s.accountKey === p.accountKey) { s.points = newPoints; s.lastWheelAt = data.last_wheel_at; } });
 
   wheelState.spinning = false;
   wheelState.isJackpot = prize === 1000;
-  wheelState.resultText = prize === 1000
-    ? '★ JACKPOT ! +1 000 crédits remportés !'
-    : `Bravo ! +${fmt(prize)} crédits ajoutés à votre compte !`;
-
+  wheelState.resultText = prize === 1000 ? '★ JACKPOT ! +1 000 crédits remportés !' : `Bravo ! +${fmt(prize)} crédits ajoutés à votre compte !`;
   const bal = $('#wheel-bal');
   if (bal) bal.textContent = `${fmt(p.points)} crédits`;
   if (resBox) resBox.innerHTML = `<div class="wheel-win${wheelState.isJackpot ? ' jackpot' : ''}">${esc(wheelState.resultText)}</div>`;
   if (spinBtn) { spinBtn.disabled = true; spinBtn.textContent = 'Déjà tournée (24h)'; }
   if (closeBtn) closeBtn.disabled = false;
-
   renderCurrentView();
   fetchLeaderboard();
 }
 
-/* ============================================================
-   MULTIJOUEUR EN LIGNE (LOBBY + TEMPS RÉEL + RÉVÉLATION 1 PAR 1)
-   ============================================================ */
+/* Multijoueur en ligne */
 async function fetchOnlineRooms() {
   if (!sb) return;
   const { data, error } = await sb.rpc('mp_list_tables');
-  if (error) {
-    onlineNotice = { type: 'err', text: 'Impossible de charger les tables en cours.' };
-  } else {
-    onlineRoomsLoaded = true;
-    onlineRooms = data || [];
-  }
+  if (error) onlineNotice = { type: 'err', text: 'Impossible de charger les tables en cours.' };
+  else { onlineRoomsLoaded = true; onlineRooms = data || []; }
   if (appView === 'online-lobby') {
     const box = $('#rooms-box');
     if (box) box.innerHTML = roomsListHtml();
@@ -1047,31 +710,20 @@ function roomsListHtml() {
   if (!onlineRooms.length) return '<p class="empty">Aucune table ouverte pour le moment. Créez-en une ci-dessous !</p>';
   return `<div class="room-list">${onlineRooms.map(r => {
     const full = r.player_count >= r.max_seats;
-    const statusLabel = r.player_count === 0 ? 'Libre'
-      : r.phase === 'bet' ? 'Mises en cours'
-      : r.phase === 'play' ? 'Manche en cours' : 'Fin de manche';
+    const st = r.player_count === 0 ? 'Libre' : r.phase === 'bet' ? 'Mises en cours' : r.phase === 'play' ? 'Manche en cours' : 'Fin de manche';
     const names = Array.isArray(r.players) && r.players.length ? r.players.join(', ') : 'Aucun joueur assis';
     return `<div class="room">
       <div class="room-info">
-        <div class="room-top">
-          <span>${esc(r.name)}</span>
-          <span class="badge ${r.player_count > 0 ? 'live' : 'gst'}">${statusLabel}</span>
-          <span class="badge acc">${r.player_count}/${r.max_seats}</span>
-        </div>
+        <div class="room-top"><span>${esc(r.name)}</span><span class="badge ${r.player_count > 0 ? 'live' : 'gst'}">${st}</span><span class="badge acc">${r.player_count}/${r.max_seats}</span></div>
         <div class="mut">${esc(names)}</div>
       </div>
-      <div class="room-act">
-        <button type="button" data-mp-join="${esc(r.id)}"${!myAccount || full ? ' disabled' : ''}>${full ? 'Complète' : 'S’asseoir'}</button>
-      </div>
+      <div class="room-act"><button type="button" data-mp-join="${esc(r.id)}"${!myAccount || full ? ' disabled' : ''}>${full ? 'Complète' : 'S’asseoir'}</button></div>
     </div>`;
   }).join('')}</div>`;
 }
 
 function cleanupOnlineTableSub() {
-  mpRevealToken++;
-  mpRevealActive = false;
-  mpEndGraceUntil = 0;
-  mpLastStateSig = '';
+  mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpLastStateSig = '';
   if (mpChannel && sb) { sb.removeChannel(mpChannel); mpChannel = null; }
   if (mpPollTimer) { clearInterval(mpPollTimer); mpPollTimer = null; }
 }
@@ -1079,14 +731,9 @@ function cleanupOnlineTableSub() {
 function recordPlayerFlips(seats, animate) {
   const nextSeats = {};
   for (const s of seats) {
-    const hands = Array.isArray(s.hands) ? s.hands : [];
-    hands.forEach((h, j) => {
-      const cards = Array.isArray(h.c) ? h.c : [];
-      const key = `${s.id_key}:${j}`;
-      const prev = mpSeenCards.seats[key] || 0;
-      if (animate) {
-        for (let k = prev; k < cards.length; k++) mpFlipKeys.add(`s:${s.id_key}:${j}:${k}`);
-      }
+    (Array.isArray(s.hands) ? s.hands : []).forEach((h, j) => {
+      const cards = Array.isArray(h.c) ? h.c : [], key = `${s.id_key}:${j}`, prev = mpSeenCards.seats[key] || 0;
+      if (animate) for (let k = prev; k < cards.length; k++) mpFlipKeys.add(`s:${s.id_key}:${j}:${k}`);
       nextSeats[key] = cards.length;
     });
   }
@@ -1097,16 +744,13 @@ async function runMpDealerReveal(token, totalDealerCards) {
   await sl(750);
   for (let idx = mpDealerShown; idx < totalDealerCards; idx++) {
     if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
-    mpDealerShown = idx + 1;
-    mpSeenCards.dealer = mpDealerShown;
-    mpFlipKeys.clear();
-    mpFlipKeys.add('d:' + idx);
+    mpDealerShown = idx + 1; mpSeenCards.dealer = mpDealerShown;
+    mpFlipKeys.clear(); mpFlipKeys.add('d:' + idx);
     renderOnlineGame();
     await sl(1350);
   }
   if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
-  mpRevealActive = false;
-  mpEndGraceUntil = Date.now() + 4000;
+  mpRevealActive = false; mpEndGraceUntil = Date.now() + 4000;
   renderOnlineGame();
   if (showLbInGame) fetchLeaderboard();
 }
@@ -1114,26 +758,20 @@ async function runMpDealerReveal(token, totalDealerCards) {
 function applyMpTableState(tbl, serverNow) {
   if (serverNow) updateServerOffset(serverNow);
   if (!tbl) return;
-
   const sig = JSON.stringify([tbl.updated_at, tbl.phase, tbl.cur_seat, tbl.cur_hand, tbl.dealer_cards, tbl.seats, tbl.message]);
   if (sig === mpLastStateSig) return;
   mpLastStateSig = sig;
 
-  const prevPhase = mpLastPhase;
-  const sameEnd = prevPhase === 'end' && tbl.phase === 'end';
-  mpTable = tbl;
-  mpLastPhase = tbl.phase;
-
-  const seats = Array.isArray(tbl.seats) ? tbl.seats : [];
-  const dealer = Array.isArray(tbl.dealer_cards) ? tbl.dealer_cards : [];
+  const prevPhase = mpLastPhase, sameEnd = prevPhase === 'end' && tbl.phase === 'end';
+  mpTable = tbl; mpLastPhase = tbl.phase;
+  const seats = Array.isArray(tbl.seats) ? tbl.seats : [], dealer = Array.isArray(tbl.dealer_cards) ? tbl.dealer_cards : [];
 
   if (myAccount) {
     const me = seats.find(s => s.id_key === myAccount.accountKey);
     if (me) {
       myAccount.points = Number(me.points);
       if (prevPhase !== 'bet' && tbl.phase === 'bet') {
-        const pref = Number(me.last_bet || 25);
-        mpBetDraft = me.points >= 5 ? Math.min(pref, Math.floor(me.points)) : 0;
+        mpBetDraft = me.points >= 5 ? Math.min(Number(me.last_bet || 25), Math.floor(me.points)) : 0;
       } else if (mpBetDraft > Math.floor(me.points)) {
         mpBetDraft = Math.floor(me.points);
       }
@@ -1141,66 +779,40 @@ function applyMpTableState(tbl, serverNow) {
   }
 
   mpFlipKeys.clear();
-
   if (tbl.phase === 'bet') {
-    mpRevealToken++;
-    mpRevealActive = false;
-    mpEndGraceUntil = 0;
-    mpDealerShown = 0;
-    mpSeenCards = { dealer: 0, seats: {} };
+    mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0; mpDealerShown = 0; mpSeenCards = { dealer: 0, seats: {} };
   } else if (tbl.phase === 'play') {
-    mpRevealToken++;
-    mpRevealActive = false;
-    mpEndGraceUntil = 0;
+    mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0;
     const animate = prevPhase !== null;
     recordPlayerFlips(seats, animate);
-    if (animate) {
-      for (let k = mpSeenCards.dealer; k < dealer.length; k++) mpFlipKeys.add('d:' + k);
-    }
-    mpSeenCards.dealer = dealer.length;
-    mpDealerShown = dealer.length;
+    if (animate) for (let k = mpSeenCards.dealer; k < dealer.length; k++) mpFlipKeys.add('d:' + k);
+    mpSeenCards.dealer = dealer.length; mpDealerShown = dealer.length;
   } else if (tbl.phase === 'end') {
     if (!sameEnd && (prevPhase === 'play' || prevPhase === 'bet') && dealer.length > 1) {
       recordPlayerFlips(seats, true);
-      if (mpSeenCards.dealer === 0 && dealer.length > 0) {
-        mpFlipKeys.add('d:0');
-        mpSeenCards.dealer = 1;
-      }
+      if (mpSeenCards.dealer === 0 && dealer.length > 0) { mpFlipKeys.add('d:0'); mpSeenCards.dealer = 1; }
       mpDealerShown = Math.max(1, Math.min(mpSeenCards.dealer, dealer.length - 1));
-      mpRevealActive = true;
-      mpEndGraceUntil = 0;
+      mpRevealActive = true; mpEndGraceUntil = 0;
       const token = ++mpRevealToken;
       if (appView === 'online-game') renderOnlineGame();
       runMpDealerReveal(token, dealer.length);
       return;
     } else if (!sameEnd) {
-      mpRevealToken++;
-      mpRevealActive = false;
-      mpEndGraceUntil = 0;
+      mpRevealToken++; mpRevealActive = false; mpEndGraceUntil = 0;
       recordPlayerFlips(seats, prevPhase !== null);
-      mpSeenCards.dealer = dealer.length;
-      mpDealerShown = dealer.length;
+      mpSeenCards.dealer = dealer.length; mpDealerShown = dealer.length;
     }
   }
-
   if (appView === 'online-game') renderOnlineGame();
 }
 
 function subscribeToOnlineTable(tableId) {
   cleanupOnlineTableSub();
-  mpChannel = sb
-    .channel('pbj-room-' + tableId)
-    .on('postgres_changes', {
-      event: 'UPDATE',
-      schema: 'public',
-      table: 'mp_tables',
-      filter: 'id=eq.' + tableId
-    }, payload => {
+  mpChannel = sb.channel('pbj-room-' + tableId)
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'mp_tables', filter: 'id=eq.' + tableId }, payload => {
       if (payload.new) applyMpTableState(payload.new, null);
     })
-    .subscribe(status => {
-      if (status === 'SUBSCRIBED') setDbStatus(true, 'Temps réel actif');
-    });
+    .subscribe(status => { if (status === 'SUBSCRIBED') setDbStatus(true, 'Temps réel actif'); });
 
   mpPollTimer = setInterval(async () => {
     if (appView !== 'online-game' || !mpTable) return;
@@ -1210,53 +822,24 @@ function subscribeToOnlineTable(tableId) {
 }
 
 async function joinOnlineTable(tableId) {
-  if (!sb || !myAccount) {
-    onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte à gauche pour vous asseoir.' };
-    return renderOnlineLobby();
-  }
+  if (!sb || !myAccount) { onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte à gauche.' }; return renderOnlineLobby(); }
   const cleanId = String(tableId || '').trim().toLowerCase();
   if (!cleanId) return;
-
   onlineNotice = null;
-  const { data, error } = await sb.rpc('mp_join_table', {
-    p_table_id: cleanId,
-    p_id_key: myAccount.accountKey,
-    p_pin_hash: myAccount.pinHash
-  });
-  if (error || (data && data.error)) {
-    onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de rejoindre cette table.' };
-    return renderOnlineLobby();
-  }
-
-  mpLastPhase = null;
-  mpLastStateSig = '';
-  mpSeenCards = { dealer: 0, seats: {} };
-  showLbInGame = false;
+  const { data, error } = await sb.rpc('mp_join_table', { p_table_id: cleanId, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash });
+  if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de rejoindre cette table.' }; return renderOnlineLobby(); }
+  mpLastPhase = null; mpLastStateSig = ''; mpSeenCards = { dealer: 0, seats: {} }; showLbInGame = false;
   appView = 'online-game';
   subscribeToOnlineTable(data.table.id);
   applyMpTableState(data.table, data.server_now);
 }
 
 async function createOnlineTable(nameRaw) {
-  if (!sb || !myAccount) {
-    onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte pour créer une table.' };
-    return renderOnlineLobby();
-  }
+  if (!sb || !myAccount) { onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte.' }; return renderOnlineLobby(); }
   onlineNotice = null;
-  const { data, error } = await sb.rpc('mp_create_table', {
-    p_name: nameRaw,
-    p_is_public: true,
-    p_id_key: myAccount.accountKey,
-    p_pin_hash: myAccount.pinHash
-  });
-  if (error || (data && data.error)) {
-    onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de créer la table.' };
-    return renderOnlineLobby();
-  }
-  mpLastPhase = null;
-  mpLastStateSig = '';
-  mpSeenCards = { dealer: 0, seats: {} };
-  showLbInGame = false;
+  const { data, error } = await sb.rpc('mp_create_table', { p_name: nameRaw, p_is_public: true, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash });
+  if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de créer la table.' }; return renderOnlineLobby(); }
+  mpLastPhase = null; mpLastStateSig = ''; mpSeenCards = { dealer: 0, seats: {} }; showLbInGame = false;
   appView = 'online-game';
   subscribeToOnlineTable(data.table.id);
   applyMpTableState(data.table, data.server_now);
@@ -1265,57 +848,27 @@ async function createOnlineTable(nameRaw) {
 async function leaveOnlineTable() {
   const tid = mpTable && mpTable.id;
   cleanupOnlineTableSub();
-  if (sb && myAccount && tid) {
-    await sb.rpc('mp_leave_table', {
-      p_table_id: tid,
-      p_id_key: myAccount.accountKey,
-      p_pin_hash: myAccount.pinHash
-    });
-  }
-  mpTable = null;
-  mpLastPhase = null;
-  appView = 'online-lobby';
-  renderOnlineLobby();
-  fetchOnlineRooms();
-  fetchLeaderboard();
+  if (sb && myAccount && tid) await sb.rpc('mp_leave_table', { p_table_id: tid, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash });
+  mpTable = null; mpLastPhase = null; appView = 'online-lobby';
+  renderOnlineLobby(); fetchOnlineRooms(); fetchLeaderboard();
 }
 
 async function onlinePlaceBet(betVal) {
   if (!sb || !myAccount || !mpTable || mpActionBusy) return;
-  mpActionBusy = true;
-  renderOnlineGame();
-  const { data, error } = await sb.rpc('mp_place_bet', {
-    p_table_id: mpTable.id,
-    p_id_key: myAccount.accountKey,
-    p_pin_hash: myAccount.pinHash,
-    p_bet: betVal
-  });
+  mpActionBusy = true; renderOnlineGame();
+  const { data, error } = await sb.rpc('mp_place_bet', { p_table_id: mpTable.id, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash, p_bet: betVal });
   mpActionBusy = false;
-  if (error || (data && data.error)) {
-    onlineNotice = { type: 'err', text: (data && data.error) || 'Erreur de mise.' };
-    renderOnlineGame();
-    return;
-  }
+  if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Erreur de mise.' }; return renderOnlineGame(); }
   onlineNotice = null;
   applyMpTableState(data.table, data.server_now);
 }
 
 async function onlineAction(action) {
   if (!sb || !myAccount || !mpTable || mpActionBusy) return;
-  mpActionBusy = true;
-  renderOnlineGame();
-  const { data, error } = await sb.rpc('mp_action', {
-    p_table_id: mpTable.id,
-    p_id_key: myAccount.accountKey,
-    p_pin_hash: myAccount.pinHash,
-    p_action: action
-  });
+  mpActionBusy = true; renderOnlineGame();
+  const { data, error } = await sb.rpc('mp_action', { p_table_id: mpTable.id, p_id_key: myAccount.accountKey, p_pin_hash: myAccount.pinHash, p_action: action });
   mpActionBusy = false;
-  if (error || (data && data.error)) {
-    onlineNotice = { type: 'err', text: (data && data.error) || 'Action impossible.' };
-    renderOnlineGame();
-    return;
-  }
+  if (error || (data && data.error)) { onlineNotice = { type: 'err', text: (data && data.error) || 'Action impossible.' }; return renderOnlineGame(); }
   onlineNotice = null;
   applyMpTableState(data.table, data.server_now);
 }
@@ -1330,6 +883,7 @@ async function onlineNextRound() {
 
 async function onlineReload(inGame) {
   if (!sb || !myAccount) return;
+  const fallback = reloadInfo(myAccount.points);
   const { data, error } = await sb.rpc('mp_reload', {
     p_table_id: (inGame && mpTable) ? mpTable.id : '',
     p_id_key: myAccount.accountKey,
@@ -1340,9 +894,14 @@ async function onlineReload(inGame) {
     return renderCurrentView();
   }
   myAccount.points = Number(data.points);
-  if (data.table) applyMpTableState(data.table, data.server_now);
-  else {
-    authNotice = { type: 'ok', text: `+${RELOAD_POINTS} crédits ajoutés à votre compte.` };
+  const msg = data.message || fallback.msg;
+  if (inGame && data.table) {
+    onlineNotice = { type: 'ok', text: msg };
+    if (mpBetDraft < 5) mpBetDraft = Math.min(25, Math.floor(myAccount.points));
+    applyMpTableState(data.table, data.server_now);
+    renderOnlineGame();
+  } else {
+    authNotice = { type: 'ok', text: msg };
     renderCurrentView();
   }
   fetchLeaderboard();
@@ -1351,8 +910,7 @@ async function onlineReload(inGame) {
 async function triggerMpTickIfDue() {
   if (appView !== 'online-game' || !mpTable || !mpTable.phase_deadline || mpTickLock || mpRevealActive) return;
   if (mpTable.phase === 'end' && Date.now() < mpEndGraceUntil) return;
-  const rem = Date.parse(mpTable.phase_deadline) - nowServerMs();
-  if (rem > 0) return;
+  if (Date.parse(mpTable.phase_deadline) - nowServerMs() > 0) return;
   mpTickLock = true;
   await sl(Math.random() * 450);
   if (mpRevealActive) { mpTickLock = false; return; }
@@ -1372,124 +930,66 @@ function renderModeBar() {
 function renderAuthFormHtml(includeGuest) {
   const catOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
   if (authTab === 'guest' && !includeGuest) authTab = 'login';
-
   let formHtml = '';
   if (authTab === 'login') {
     formHtml = `<form id="authForm" autocomplete="off">
-      <div class="field">
-        <label for="f-id">Identifiant (ID)</label>
-        <input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required>
-      </div>
-      <div class="field">
-        <label for="f-pin">Code à 6 chiffres</label>
-        <input id="f-pin" name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="••••••" required>
-      </div>
+      <div class="field"><label for="f-id">Identifiant (ID)</label><input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required></div>
+      <div class="field"><label for="f-pin">Code à 6 chiffres</label><input id="f-pin" name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="••••••" required></div>
       <button type="submit" style="width:100%;margin-top:6px"${authBusy ? ' disabled' : ''}>${authBusy ? 'Connexion…' : 'Se connecter'}</button>
     </form>`;
   } else if (authTab === 'register') {
     formHtml = `<form id="authForm" autocomplete="off">
-      <div class="field">
-        <label for="f-id">Choisir un identifiant (ID)</label>
-        <input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required>
-        <small>2 à 20 caractères : lettres, chiffres, point, tiret ou underscore.</small>
-      </div>
-      <div class="field">
-        <label for="f-cat">Catégorie / Filière</label>
-        <select id="f-cat" name="category" required>
-          <option value="" disabled selected>Choisir une catégorie…</option>
-          ${catOptions}
-        </select>
-      </div>
-      <div class="field">
-        <label for="f-pin">Code secret à 6 chiffres</label>
-        <input id="f-pin" name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="6 chiffres" required>
-      </div>
-      <div class="field">
-        <label for="f-pin2">Confirmer le code à 6 chiffres</label>
-        <input id="f-pin2" name="pin2" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="Répétez les 6 chiffres" required>
-      </div>
+      <div class="field"><label for="f-id">Choisir un identifiant (ID)</label><input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required><small>2 à 20 caractères : lettres, chiffres, point, tiret ou underscore.</small></div>
+      <div class="field"><label for="f-cat">Catégorie / Filière</label><select id="f-cat" name="category" required><option value="" disabled selected>Choisir une catégorie…</option>${catOptions}</select></div>
+      <div class="field"><label for="f-pin">Code secret à 6 chiffres</label><input id="f-pin" name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="6 chiffres" required></div>
+      <div class="field"><label for="f-pin2">Confirmer le code à 6 chiffres</label><input id="f-pin2" name="pin2" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="Répétez les 6 chiffres" required></div>
       <button type="submit" style="width:100%;margin-top:6px"${authBusy ? ' disabled' : ''}>${authBusy ? 'Création…' : `Créer le compte (+${fmt(START_POINTS)} crédits)`}</button>
     </form>`;
   } else {
     formHtml = `<form id="authForm" autocomplete="off">
-      <div class="field">
-        <label for="f-guest">Nom de l’invité</label>
-        <input id="f-guest" name="guest" maxlength="18" placeholder="Invité ${seated.length + 1}">
-      </div>
-      <div class="field">
-        <label for="f-pts">Crédits de départ (session uniquement)</label>
-        <select id="f-pts" name="pts">
-          <option value="500">500 crédits</option>
-          <option value="1000" selected>1 000 crédits</option>
-          <option value="2000">2 000 crédits</option>
-          <option value="5000">5 000 crédits</option>
-        </select>
-      </div>
+      <div class="field"><label for="f-guest">Nom de l’invité</label><input id="f-guest" name="guest" maxlength="18" placeholder="Invité ${seated.length + 1}"></div>
+      <div class="field"><label for="f-pts">Crédits de départ (session uniquement)</label><select id="f-pts" name="pts"><option value="500">500 crédits</option><option value="1000" selected>1 000 crédits</option><option value="2000">2 000 crédits</option><option value="5000">5 000 crédits</option></select></div>
       <button type="submit" style="width:100%;margin-top:6px">Ajouter l’invité</button>
     </form>`;
   }
-
-  return `
-    <div class="tabs" role="tablist">
-      <button type="button" class="${authTab === 'login' ? 'on' : ''}" data-tab="login">Se connecter</button>
-      <button type="button" class="${authTab === 'register' ? 'on' : ''}" data-tab="register">Créer un compte</button>
-      ${includeGuest ? `<button type="button" class="${authTab === 'guest' ? 'on' : ''}" data-tab="guest">Invité</button>` : ''}
-    </div>
-    ${authNotice ? `<div class="notice ${authNotice.type}">${esc(authNotice.text)}</div>` : ''}
-    ${formHtml}`;
+  return `<div class="tabs" role="tablist">
+    <button type="button" class="${authTab === 'login' ? 'on' : ''}" data-tab="login">Se connecter</button>
+    <button type="button" class="${authTab === 'register' ? 'on' : ''}" data-tab="register">Créer un compte</button>
+    ${includeGuest ? `<button type="button" class="${authTab === 'guest' ? 'on' : ''}" data-tab="guest">Invité</button>` : ''}
+  </div>${authNotice ? `<div class="notice ${authNotice.type}">${esc(authNotice.text)}</div>` : ''}${formHtml}`;
 }
 
 function renderOnlineLobby() {
   const catOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
   let accountHtml = '';
-
   if (myAccount) {
     const rem = wheelRemainingMs(myAccount.lastWheelAt);
-    accountHtml = `
-      ${authNotice ? `<div class="notice ${authNotice.type}">${esc(authNotice.text)}</div>` : ''}
+    const rel = reloadInfo(myAccount.points);
+    accountHtml = `${authNotice ? `<div class="notice ${authNotice.type}">${esc(authNotice.text)}</div>` : ''}
       <div class="profile-card">
         <div class="profile-top">
-          <div class="seat-top">
-            <span style="font-size:18px">${esc(myAccount.name)}</span>
-            ${myAccount.category ? `<span class="badge cat">${esc(myAccount.category)}</span>` : ''}
-          </div>
+          <div class="seat-top"><span style="font-size:18px">${esc(myAccount.name)}</span>${myAccount.category ? `<span class="badge cat">${esc(myAccount.category)}</span>` : ''}</div>
           <button type="button" class="danger" data-logout-online="1">Déconnexion</button>
         </div>
         <div class="profile-bal">${fmt(myAccount.points)} crédits</div>
-        ${!myAccount.category ? `
-          <div class="cat-fix" style="margin-bottom:10px">
-            <select id="fix-cat-online">
-              <option value="" disabled selected>Choisir votre catégorie…</option>
-              ${catOptions}
-            </select>
-            <button type="button" class="sec" data-save-cat-online="1">Valider</button>
-          </div>` : ''}
+        ${!myAccount.category ? `<div class="cat-fix" style="margin-bottom:10px"><select id="fix-cat-online"><option value="" disabled selected>Choisir votre catégorie…</option>${catOptions}</select><button type="button" class="sec" data-save-cat-online="1">Valider</button></div>` : ''}
         <div class="seat-act">
           <button type="button" class="wheel-btn${rem > 0 ? ' cd' : ''}" data-wheel-online="1">${rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h'}</button>
-          ${myAccount.points < 5 ? `<button type="button" class="sec" data-reload-online="1">Recharger +${RELOAD_POINTS}</button>` : ''}
+          ${myAccount.points < 5 ? `<button type="button" data-reload-online="1">${esc(rel.btn)}</button>` : ''}
         </div>
       </div>`;
   } else {
     accountHtml = renderAuthFormHtml(false);
   }
 
-  $('#app').innerHTML = `
-    ${renderModeBar()}
+  $('#app').innerHTML = `${renderModeBar()}
     <div class="grid">
+      <section class="panel"><h2>${myAccount ? 'Mon compte' : 'Connexion joueur'}</h2>${accountHtml}</section>
       <section class="panel">
-        <h2>${myAccount ? 'Mon compte' : 'Connexion joueur'}</h2>
-        ${accountHtml}
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Tables en cours</h2>
-          <button type="button" class="sec" data-refresh-rooms="1">Actualiser</button>
-        </div>
+        <div class="panel-head"><h2>Tables en cours</h2><button type="button" class="sec" data-refresh-rooms="1">Actualiser</button></div>
         ${!myAccount ? '<p class="empty">Connectez-vous ou créez un compte à gauche pour rejoindre ou créer une table.</p>' : ''}
         ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
         <div id="rooms-box">${roomsListHtml()}</div>
-
         <hr class="divider">
         <h3>Créer une nouvelle table</h3>
         <form id="createRoomForm" class="row" autocomplete="off">
@@ -1498,35 +998,23 @@ function renderOnlineLobby() {
         </form>
       </section>
     </div>
-
-    <section class="panel" id="lb-panel">
-      ${leaderboardSectionHtml()}
-    </section>
-  `;
+    <section class="panel" id="lb-panel">${leaderboardSectionHtml()}</section>`;
 
   bindNumericInputs();
   const af = $('#authForm');
-  if (af) {
-    af.onsubmit = e => {
-      e.preventDefault();
-      const fd = new FormData(af);
-      if (authTab === 'login') handleLogin(fd.get('id') || '', fd.get('pin') || '', 'online');
-      else handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'online');
-    };
-  }
+  if (af) af.onsubmit = e => {
+    e.preventDefault();
+    const fd = new FormData(af);
+    if (authTab === 'login') handleLogin(fd.get('id') || '', fd.get('pin') || '', 'online');
+    else handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'online');
+  };
   const crf = $('#createRoomForm');
-  if (crf) {
-    crf.onsubmit = e => {
-      e.preventDefault();
-      createOnlineTable(new FormData(crf).get('name') || '');
-    };
-  }
+  if (crf) crf.onsubmit = e => { e.preventDefault(); createOnlineTable(new FormData(crf).get('name') || ''); };
 }
 
 function renderOnlineGame() {
   if (!mpTable) return;
-  const t = mpTable;
-  const ph = t.phase;
+  const t = mpTable, ph = t.phase;
   const seats = Array.isArray(t.seats) ? t.seats : [];
   const fullDealer = Array.isArray(t.dealer_cards) ? t.dealer_cards : [];
   const visibleDealer = mpRevealActive ? fullDealer.slice(0, mpDealerShown) : fullDealer;
@@ -1535,120 +1023,75 @@ function renderOnlineGame() {
   const myIdx = myAccount ? seats.findIndex(s => s.id_key === myAccount.accountKey) : -1;
   const mySeat = myIdx >= 0 ? seats[myIdx] : null;
   const isMyTurn = ph === 'play' && myIdx >= 0 && t.cur_seat === myIdx;
-
   const remSec = (!mpRevealActive && t.phase_deadline)
     ? Math.max(0, Math.ceil((Math.max(Date.parse(t.phase_deadline), ph === 'end' ? mpEndGraceUntil : 0) - nowServerMs()) / 1000))
     : null;
 
   const displayPts = s => {
     let pts = Number(s.points);
-    if (mpRevealActive && Array.isArray(s.hands)) {
-      for (const h of s.hands) pts -= Number(h.y || 0);
-    }
+    if (mpRevealActive && Array.isArray(s.hands)) for (const h of s.hands) pts -= Number(h.y || 0);
     return Math.max(0, Math.round(pts * 10) / 10);
   };
 
-  /* Jetons posés directement sur le tapis vert devant chaque siège */
   const feltBetZone = (s, i) => {
-    const isMe = i === myIdx;
-    const pts = displayPts(s);
-    const hands = Array.isArray(s.hands) ? s.hands : [];
-
+    const isMe = i === myIdx, pts = displayPts(s), hands = Array.isArray(s.hands) ? s.hands : [];
     if (ph === 'bet') {
       if (isMe) {
-        if (pts < 5) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: 'SOLDE BAS' })}</div>`;
-        if (s.ready) {
-          return `<div class="felt-bet-zone">${Number(s.bet) >= 5
-            ? renderFeltCircleHtml(s.bet, { status: 'confirmed' })
-            : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
-        }
+        if (pts < 5) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: pts <= 0 ? '0 CRÉDIT' : 'SOLDE BAS' })}</div>`;
+        if (s.ready) return `<div class="felt-bet-zone">${Number(s.bet) >= 5 ? renderFeltCircleHtml(s.bet, { status: 'confirmed' }) : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
         return `<div class="felt-bet-zone">${renderFeltCircleHtml(mpBetDraft, { popKey: 'mp', emptyLabel: 'MISE' })}</div>`;
       }
-      if (s.ready) {
-        return `<div class="felt-bet-zone">${Number(s.bet) >= 5
-          ? renderFeltCircleHtml(s.bet, { status: 'confirmed' })
-          : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
-      }
+      if (s.ready) return `<div class="felt-bet-zone">${Number(s.bet) >= 5 ? renderFeltCircleHtml(s.bet, { status: 'confirmed' }) : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
       return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: pts < 5 ? 'SOLDE BAS' : 'MISE' })}</div>`;
     }
-
-    if (!hands.length) {
-      return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: ph === 'play' || mpRevealActive ? 'ATTENTE' : '—' })}</div>`;
-    }
-
+    if (!hands.length) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: ph === 'play' || mpRevealActive ? 'ATTENTE' : '—' })}</div>`;
     return `<div class="felt-bet-zone">${hands.map((h, j) => {
       const showOutcome = !mpRevealActive && Boolean(h.r);
-      const isCurHand = ph === 'play' && t.cur_seat === i && t.cur_hand === j;
-      return renderFeltCircleHtml(h.bet, { status: showOutcome ? h.r : 'confirmed', cur: isCurHand });
+      return renderFeltCircleHtml(h.bet, { status: showOutcome ? h.r : 'confirmed', cur: ph === 'play' && t.cur_seat === i && t.cur_hand === j });
     }).join('')}</div>`;
   };
 
-  const seatBody = (s, i) => {
-    const isMe = i === myIdx;
-    const pts = displayPts(s);
-    const hands = Array.isArray(s.hands) ? s.hands : [];
+  const reloadBtnHtml = pts => {
+    const rel = reloadInfo(pts);
+    return `<div style="margin-top:8px"><button data-mp-reload="1">${esc(rel.btn)}</button></div>`;
+  };
 
+  const seatBody = (s, i) => {
+    const isMe = i === myIdx, pts = displayPts(s), hands = Array.isArray(s.hands) ? s.hands : [];
     if (ph === 'bet') {
       if (!isMe) {
-        if (s.ready) {
-          return Number(s.bet) >= 5
-            ? `<div class="mut" style="margin-top:8px"><span class="tag win">Mise posée</span></div>`
-            : `<div class="mut" style="margin-top:8px"><span class="tag push">Passe cette manche</span></div>`;
-        }
+        if (s.ready) return Number(s.bet) >= 5 ? `<div class="mut" style="margin-top:8px"><span class="tag win">Mise posée</span></div>` : `<div class="mut" style="margin-top:8px"><span class="tag push">Passe cette manche</span></div>`;
         return `<div class="mut" style="margin-top:8px">${pts < 5 ? 'Solde insuffisant' : 'Place ses jetons…'}</div>`;
       }
       if (pts < 5) {
-        return `<div class="mut" style="margin-top:6px">Solde insuffisant (< 5)</div>
-                <div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>`;
+        return `<div class="mut" style="margin-top:6px">${pts <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (< 5)'}</div>${reloadBtnHtml(pts)}`;
       }
       if (s.ready) {
-        return `<div class="mut" style="margin-top:8px">${Number(s.bet) >= 5
-          ? '<span class="tag win">Jetons posés</span>'
-          : '<span class="tag push">Manche passée</span>'}</div>
-        <div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
+        return `<div class="mut" style="margin-top:8px">${Number(s.bet) >= 5 ? '<span class="tag win">Jetons posés</span>' : '<span class="tag push">Manche passée</span>'}</div><div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
       }
-      return `<div class="chips">
-          ${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${v}"${mpBetDraft + v > pts ? ' disabled' : ''}>${v}</button>`).join('')}
-          <button class="g" data-mp-chip="0">Effacer</button>
-        </div>
-        <div class="chips" style="margin-top:8px">
-          <button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer</button>
-          <button class="g" data-mp-bet-pass="1"${mpActionBusy ? ' disabled' : ''}>Passer</button>
-        </div>`;
+      return `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${v}"${mpBetDraft + v > pts ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-mp-chip="0">Effacer</button></div>
+        <div class="chips" style="margin-top:8px"><button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer</button><button class="g" data-mp-bet-pass="1"${mpActionBusy ? ' disabled' : ''}>Passer</button></div>`;
     }
-
     if (!hands.length) {
-      return `<div class="mut" style="margin-top:8px">${ph === 'play' || mpRevealActive ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>
-              ${isMe && ph === 'end' && !mpRevealActive && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : ''}`;
+      return `<div class="mut" style="margin-top:8px">${ph === 'play' || mpRevealActive ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>${isMe && ph === 'end' && !mpRevealActive && pts < 5 ? reloadBtnHtml(pts) : ''}`;
     }
-
     return hands.map((h, j) => {
-      const cards = Array.isArray(h.c) ? h.c : [];
-      const v = val(cards);
-      const showOutcome = !mpRevealActive && Boolean(h.r);
+      const cards = Array.isArray(h.c) ? h.c : [], v = val(cards), showOutcome = !mpRevealActive && Boolean(h.r);
       return `<div class="h${ph === 'play' && t.cur_seat === i && t.cur_hand === j ? ' cur' : ''}">
         <div class="cards">${cards.map((c, k) => renderCardHtml(c, mpFlipKeys.has(`s:${s.id_key}:${j}:${k}`))).join('')}</div>
-        <div class="ht">
-          <b>${v.t}</b>
-          ${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
-          ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
-          ${showOutcome ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
-        </div>
+        <div class="ht"><b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}${showOutcome ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}</div>
       </div>`;
-    }).join('') + (isMe && ph === 'end' && !mpRevealActive && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : '');
+    }).join('') + (isMe && ph === 'end' && !mpRevealActive && pts < 5 ? reloadBtnHtml(pts) : '');
   };
 
   let ctlButtons = '';
   if (isMyTurn && mySeat) {
     const h = (mySeat.hands || [])[t.cur_hand];
     if (h) {
-      const cards = h.c || [];
-      const pts = Number(mySeat.points);
-      const bet = Number(h.bet);
+      const cards = h.c || [], pts = Number(mySeat.points), bet = Number(h.bet);
       const canDbl = pts >= bet;
       const canSplit = cards.length === 2 && mySeat.hands.length === 1 && pv(cards[0]) === pv(cards[1]) && pts >= bet;
-      ctlButtons = `
-        <button data-mp-act="hit"${mpActionBusy ? ' disabled' : ''}>Tirer</button>
+      ctlButtons = `<button data-mp-act="hit"${mpActionBusy ? ' disabled' : ''}>Tirer</button>
         <button data-mp-act="stand"${mpActionBusy ? ' disabled' : ''}>Rester</button>
         <button data-mp-act="dbl"${canDbl && !mpActionBusy ? '' : ' disabled'}>Doubler</button>
         <button data-mp-act="split"${canSplit && !mpActionBusy ? '' : ' disabled'}>Séparer</button>`;
@@ -1659,77 +1102,51 @@ function renderOnlineGame() {
     ctlButtons = `<button data-mp-join="${esc(t.id)}">S’asseoir à cette table</button>`;
   }
 
-  const displayMsg = mpRevealActive ? 'Le croupier joue…' : (t.message || '');
   const useArc = seats.length <= 6;
-
   $('#app').innerHTML = `
     <div class="topbar">
       <button class="sec" data-mp-leave="1">← Quitter la table</button>
-      <div class="topbar-mid">
-        <span>${esc(t.name)}</span>
-        <span class="badge acc">${seats.length}/${t.max_seats} joueurs</span>
-      </div>
+      <div class="topbar-mid"><span>${esc(t.name)}</span><span class="badge acc">${seats.length}/${t.max_seats} joueurs</span></div>
       <button class="sec" data-mp-toggle-lb="1">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
     </div>
-
     ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
-
     <div class="table-shell">
       <div class="table">
         ${dealerRackHtml()}
         <div class="dl">
           <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
-          <div class="cards">
-            ${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}
-            ${ph === 'play' ? '<div class="c e"></div>' : ''}
-          </div>
+          ${dealerAvatarHtml()}
+          <div class="cards">${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div>
         </div>
         ${feltArcHtml('arc-mp', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
         <div class="pl${useArc ? ' arc' : ''}">
-          ${seats.map((s, i) => `
-            <div class="seat-slot"${useArc ? seatArcStyle(i, seats.length) : ''}>
-              ${feltBetZone(s, i)}
-              <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}">
-                <div class="nm">
-                  <span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>
-                  ${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}
-                </div>
-                <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
-                ${seatBody(s, i)}
-              </div>
-            </div>`).join('')}
+          ${seats.map((s, i) => `<div class="seat-slot"${useArc ? seatArcStyle(i, seats.length) : ''}>
+            ${feltBetZone(s, i)}
+            <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}">
+              <div class="nm"><span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}</div>
+              <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
+              ${seatBody(s, i)}
+            </div>
+          </div>`).join('')}
         </div>
       </div>
-
       <div class="ctl">
-        <div class="msg">
-          ${esc(displayMsg)}
-          ${remSec !== null ? `<span class="cd-pill" data-mp-cd="1">⏱ ${remSec}s</span>` : ''}
-        </div>
+        <div class="msg">${esc(mpRevealActive ? 'Le croupier joue…' : (t.message || ''))}${remSec !== null ? `<span class="cd-pill" data-mp-cd="1">⏱ ${remSec}s</span>` : ''}</div>
         ${ctlButtons}
         <div class="mut">Sabot : ${t.shoe_count} cartes</div>
       </div>
     </div>
-
-    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}
-  `;
-
+    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}`;
   mpFlipKeys.clear();
 }
 
-/* ============================================================
-   MODE MÊME ÉCRAN (LOCAL)
-   ============================================================ */
+/* Mode local (même écran) */
 function syncLocalPlayer(p, deltaStats = null) {
   if (!sb || !p.accountKey || !p.pinHash) return;
   const payload = {
-    p_id_key: p.accountKey,
-    p_pin_hash: p.pinHash,
-    p_points: Math.round(p.points * 10) / 10,
-    p_d_hands: (deltaStats && deltaStats.hands) || 0,
-    p_d_wins: (deltaStats && deltaStats.wins) || 0,
-    p_d_bjs: (deltaStats && deltaStats.blackjacks) || 0,
-    p_d_reloads: (deltaStats && deltaStats.reloads) || 0
+    p_id_key: p.accountKey, p_pin_hash: p.pinHash, p_points: Math.round(p.points * 10) / 10,
+    p_d_hands: (deltaStats && deltaStats.hands) || 0, p_d_wins: (deltaStats && deltaStats.wins) || 0,
+    p_d_bjs: (deltaStats && deltaStats.blackjacks) || 0, p_d_reloads: (deltaStats && deltaStats.reloads) || 0
   };
   syncQueue = syncQueue.then(async () => {
     const { data, error } = await sb.rpc('pbj_sync', payload);
@@ -1758,75 +1175,51 @@ function renderLocalLobby() {
   G = { ph: 'setup' };
   const catOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
   const canStart = seated.some(p => p.points >= 5);
-
-  $('#app').innerHTML = `
-    ${renderModeBar()}
+  $('#app').innerHTML = `${renderModeBar()}
     <div class="grid">
-      <section class="panel">
-        <h2>Ajouter un joueur (même écran)</h2>
-        ${renderAuthFormHtml(true)}
-      </section>
-
+      <section class="panel"><h2>Ajouter un joueur (même écran)</h2>${renderAuthFormHtml(true)}</section>
       <section class="panel">
         <h2>Joueurs à la table (${seated.length}/${MAX_LOCAL_PLAYERS})</h2>
-        ${!seated.length
-          ? '<p class="empty">Connectez un compte ou ajoutez un invité pour lancer une partie sur cet écran.</p>'
-          : `<div class="seat-list">${seated.map((p, i) => {
-              const rem = p.accountKey ? wheelRemainingMs(p.lastWheelAt) : 0;
-              return `<div class="seat">
-                <div class="seat-info">
-                  <div class="seat-top">
-                    <span>${esc(p.name)}</span>
-                    ${p.category ? `<span class="badge cat">${esc(p.category)}</span>` : ''}
-                    <span class="badge ${p.accountKey ? 'acc' : 'gst'}">${p.accountKey ? 'Compte' : 'Invité'}</span>
-                  </div>
-                  <div class="mut">Solde : <b>${fmt(p.points)} crédits</b>${p.points < 5 ? ' (insuffisant)' : ''}</div>
-                  ${p.accountKey && !p.category ? `
-                    <div class="cat-fix">
-                      <select id="fix-cat-${i}"><option value="" disabled selected>Catégorie…</option>${catOptions}</select>
-                      <button type="button" class="sec" data-save-cat="${i}">Valider</button>
-                    </div>` : ''}
-                </div>
-                <div class="seat-act">
-                  ${p.accountKey ? `<button type="button" class="wheel-btn${rem > 0 ? ' cd' : ''}" data-wheel-seat="${i}">${rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h'}</button>` : ''}
-                  ${p.accountKey && p.points < 5 ? `<button type="button" class="sec" data-reload-seat="${i}">+${RELOAD_POINTS}</button>` : ''}
-                  <button type="button" class="danger" data-remove-seat="${i}">Retirer</button>
-                </div>
-              </div>`;
-            }).join('')}</div>`}
+        ${!seated.length ? '<p class="empty">Connectez un compte ou ajoutez un invité pour lancer une partie sur cet écran.</p>' : `<div class="seat-list">${seated.map((p, i) => {
+          const rem = p.accountKey ? wheelRemainingMs(p.lastWheelAt) : 0;
+          const rel = reloadInfo(p.points);
+          return `<div class="seat">
+            <div class="seat-info">
+              <div class="seat-top"><span>${esc(p.name)}</span>${p.category ? `<span class="badge cat">${esc(p.category)}</span>` : ''}<span class="badge ${p.accountKey ? 'acc' : 'gst'}">${p.accountKey ? 'Compte' : 'Invité'}</span></div>
+              <div class="mut">Solde : <b>${fmt(p.points)} crédits</b>${p.points < 5 ? ' (insuffisant)' : ''}</div>
+              ${p.accountKey && !p.category ? `<div class="cat-fix"><select id="fix-cat-${i}"><option value="" disabled selected>Catégorie…</option>${catOptions}</select><button type="button" class="sec" data-save-cat="${i}">Valider</button></div>` : ''}
+            </div>
+            <div class="seat-act">
+              ${p.accountKey ? `<button type="button" class="wheel-btn${rem > 0 ? ' cd' : ''}" data-wheel-seat="${i}">${rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h'}</button>` : ''}
+              ${p.points < 5 ? `<button type="button" data-reload-seat="${i}">${esc(rel.btn)}</button>` : ''}
+              <button type="button" class="danger" data-remove-seat="${i}">Retirer</button>
+            </div>
+          </div>`;
+        }).join('')}</div>`}
         <button id="goLocal" style="width:100%;margin-top:8px"${canStart ? '' : ' disabled'}>Ouvrir la table locale</button>
       </section>
     </div>
-
-    <section class="panel" id="lb-panel">${leaderboardSectionHtml()}</section>
-  `;
+    <section class="panel" id="lb-panel">${leaderboardSectionHtml()}</section>`;
 
   bindNumericInputs();
   const af = $('#authForm');
-  if (af) {
-    af.onsubmit = e => {
-      e.preventDefault();
-      const fd = new FormData(af);
-      if (authTab === 'login') handleLogin(fd.get('id') || '', fd.get('pin') || '', 'local');
-      else if (authTab === 'register') handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'local');
-      else handleGuest(fd.get('guest') || '', fd.get('pts'));
-    };
-  }
+  if (af) af.onsubmit = e => {
+    e.preventDefault();
+    const fd = new FormData(af);
+    if (authTab === 'login') handleLogin(fd.get('id') || '', fd.get('pin') || '', 'local');
+    else if (authTab === 'register') handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'local');
+    else handleGuest(fd.get('guest') || '', fd.get('pts'));
+  };
   const goBtn = $('#goLocal');
   if (goBtn) goBtn.onclick = startLocalGame;
 }
 
 function startLocalGame() {
   if (!seated.some(p => p.points >= 5)) return;
-  showLbInGame = false;
-  appView = 'local-game';
-  G = {
-    shoe: mkShoe(), D: [], cur: null,
-    P: seated.map(s => ({ ...s, bet: 0, last: s.last || 25, hands: [], out: s.points < 5 }))
-  };
+  showLbInGame = false; appView = 'local-game';
+  G = { shoe: mkShoe(), D: [], cur: null, P: seated.map(s => ({ ...s, bet: 0, last: s.last || 25, hands: [], out: s.points < 5 })) };
   localRound();
 }
-
 function localRound() {
   if (G.shoe.length < 78) G.shoe = mkShoe();
   G.D = []; G.cur = null; G.ph = 'bet';
@@ -1834,7 +1227,6 @@ function localRound() {
   G.msg = 'Placez vos mises (minimum 5 crédits)';
   renderLocalGame();
 }
-
 function localDeal() {
   const a = G.P.filter(p => p.bet >= 5);
   if (!a.length) return;
@@ -1844,24 +1236,16 @@ function localDeal() {
   G.ph = 'play';
   localNxt();
 }
-
 function localNxt() {
-  for (const [i, p] of G.P.entries()) {
-    for (const [j, h] of p.hands.entries()) {
-      if (!h.done) { G.cur = { p: i, h: j }; G.msg = p.name + ', à vous de jouer'; return renderLocalGame(); }
-    }
-  }
+  for (const [i, p] of G.P.entries()) for (const [j, h] of p.hands.entries()) if (!h.done) { G.cur = { p: i, h: j }; G.msg = p.name + ', à vous de jouer'; return renderLocalGame(); }
   G.cur = null;
   localDealer();
 }
-
 async function localDealer() {
   G.ph = 'dealer'; G.msg = 'Le croupier joue…'; renderLocalGame();
   if (G.P.some(p => p.hands.some(h => !h.bust))) {
     await sl(750); G.D.push(drawLocal()); renderLocalGame(); await sl(1350);
-    while (!(G.D.length === 2 && val(G.D).t === 21) && val(G.D).t < 17) {
-      G.D.push(drawLocal()); renderLocalGame(); await sl(1350);
-    }
+    while (!(G.D.length === 2 && val(G.D).t === 21) && val(G.D).t < 17) { G.D.push(drawLocal()); renderLocalGame(); await sl(1350); }
   }
   const d = val(G.D).t, bj = G.D.length === 2 && d === 21;
   G.P.forEach(p => {
@@ -1890,8 +1274,7 @@ async function localDealer() {
 function localAct(d) {
   const a = d.a;
   if (a === 'bet') {
-    const p = G.P[d.i];
-    const v = +d.v;
+    const p = G.P[d.i], v = +d.v;
     p.bet = v ? Math.min(Math.floor(p.points), p.bet + v) : 0;
     lastChipPop = v ? { key: 'loc:' + d.i, denom: v, ts: Date.now() } : null;
     return renderLocalGame();
@@ -1902,7 +1285,15 @@ function localAct(d) {
   if (a === 'toggle-lb') { showLbInGame = !showLbInGame; renderLocalGame(); if (showLbInGame) fetchLeaderboard(); return; }
   if (a === 'reload-game') {
     const p = G.P[+d.i];
-    if (p && p.accountKey && p.points < 5) { p.points += RELOAD_POINTS; p.out = false; syncLocalPlayer(p, { reloads: 1 }); renderLocalGame(); }
+    if (p && p.points < 5) {
+      const info = reloadInfo(p.points);
+      p.points += info.amount; p.out = false;
+      if (G.ph === 'bet' && p.bet < 5) p.bet = Math.min(p.last || 25, Math.floor(p.points));
+      if (p.accountKey) syncLocalPlayer(p, { reloads: 1 });
+      G.msg = p.name + ' : ' + info.msg;
+      renderLocalGame();
+      if (showLbInGame) syncQueue.then(() => fetchLeaderboard());
+    }
     return;
   }
   const p = G.P[G.cur.p], h = p.hands[G.cur.h];
@@ -1923,59 +1314,35 @@ function localAct(d) {
 }
 
 function backToLocalLobby() {
-  seated = G.P.map(p => ({
-    name: p.name, accountKey: p.accountKey, pinHash: p.pinHash,
-    category: p.category, lastWheelAt: p.lastWheelAt, points: p.points, last: p.last
-  }));
-  if (myAccount) {
-    const me = seated.find(s => s.accountKey === myAccount.accountKey);
-    if (me) myAccount.points = me.points;
-  }
-  appView = 'local-lobby';
-  authNotice = null;
-  renderLocalLobby();
-  syncQueue.then(() => fetchLeaderboard());
+  seated = G.P.map(p => ({ name: p.name, accountKey: p.accountKey, pinHash: p.pinHash, category: p.category, lastWheelAt: p.lastWheelAt, points: p.points, last: p.last }));
+  if (myAccount) { const me = seated.find(s => s.accountKey === myAccount.accountKey); if (me) myAccount.points = me.points; }
+  appView = 'local-lobby'; authNotice = null;
+  renderLocalLobby(); syncQueue.then(() => fetchLeaderboard());
 }
 
-const chLocal = c => {
-  const flip = Boolean(c.n);
-  c.n = 0;
-  return renderCardHtml(c, flip);
-};
+const chLocal = c => { const flip = Boolean(c.n); c.n = 0; return renderCardHtml(c, flip); };
 
 function renderLocalGame() {
   const ph = G.ph, cu = G.cur, dv = G.D.length ? val(G.D).t : '';
-
   const feltBetZone = (p, i) => {
-    if (ph === 'bet') {
-      if (p.out) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: 'SOLDE BAS' })}</div>`;
-      return `<div class="felt-bet-zone">${renderFeltCircleHtml(p.bet, { popKey: 'loc:' + i, emptyLabel: 'MISE' })}</div>`;
-    }
-    if (!p.hands.length) {
-      return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: '—' })}</div>`;
-    }
-    return `<div class="felt-bet-zone">${p.hands.map((h, j) => {
-      const isCurHand = cu && cu.p === i && cu.h === j;
-      return renderFeltCircleHtml(h.bet, { status: h.r || 'confirmed', cur: isCurHand });
-    }).join('')}</div>`;
+    if (ph === 'bet') return `<div class="felt-bet-zone">${p.out ? renderFeltCircleHtml(0, { emptyLabel: p.points <= 0 ? '0 CRÉDIT' : 'SOLDE BAS' }) : renderFeltCircleHtml(p.bet, { popKey: 'loc:' + i, emptyLabel: 'MISE' })}</div>`;
+    if (!p.hands.length) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: '—' })}</div>`;
+    return `<div class="felt-bet-zone">${p.hands.map((h, j) => renderFeltCircleHtml(h.bet, { status: h.r || 'confirmed', cur: cu && cu.p === i && cu.h === j })).join('')}</div>`;
   };
+  const localReloadBtn = (p, i) => `<div style="margin-top:8px"><button data-a="reload-game" data-i="${i}">${esc(reloadInfo(p.points).btn)}</button></div>`;
 
   const hs = (p, i) => !p.hands.length
-    ? `<div class="mut" style="margin-top:8px">${p.out ? 'Solde insuffisant' : 'Ne joue pas'}</div>${ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
+    ? `<div class="mut" style="margin-top:8px">${p.out ? (p.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant') : 'Ne joue pas'}</div>${ph === 'end' && p.out ? localReloadBtn(p, i) : ''}`
     : p.hands.map((h, j) => {
         const v = val(h.c);
         return `<div class="h${cu && cu.p === i && cu.h === j ? ' cur' : ''}">
           <div class="cards">${h.c.map(chLocal).join('')}</div>
-          <div class="ht">
-            <b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
-            ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
-            ${h.r ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(h.y - h.bet) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
-          </div>
+          <div class="ht"><b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}${h.r ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(h.y - h.bet) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}</div>
         </div>`;
-      }).join('') + (ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : '');
+      }).join('') + (ph === 'end' && p.out ? localReloadBtn(p, i) : '');
 
   const bu = (p, i) => p.out
-    ? `<div class="mut" style="margin-top:6px">Solde insuffisant (< 5)</div>${p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
+    ? `<div class="mut" style="margin-top:6px">${p.points <= 0 ? 'Plus aucun crédit !' : 'Solde insuffisant (< 5)'}</div>${localReloadBtn(p, i)}`
     : `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${v}"${p.bet + v > p.points ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
 
   const p = cu && G.P[cu.p], h = cu && p.hands[cu.h];
@@ -1988,7 +1355,6 @@ function renderLocalGame() {
   } else if (ph === 'end') b = `<button data-a="next">${G.P.some(q => !q.out) ? 'Manche suivante' : 'Retour au lobby'}</button>`;
 
   const useArc = G.P.length <= 6;
-
   $('#app').innerHTML = `
     <div class="topbar">
       <button class="sec" data-a="lobby"${ph === 'bet' || ph === 'end' ? '' : ' disabled'}>← Retour au lobby</button>
@@ -1997,30 +1363,31 @@ function renderLocalGame() {
     <div class="table-shell">
       <div class="table">
         ${dealerRackHtml()}
-        <div class="dl"><div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div><div class="cards">${G.D.map(chLocal).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div></div>
+        <div class="dl">
+          <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
+          ${dealerAvatarHtml()}
+          <div class="cards">${G.D.map(chLocal).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div>
+        </div>
         ${feltArcHtml('arc-loc', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
-        <div class="pl${useArc ? ' arc' : ''}">${G.P.map((q, i) => `
-          <div class="seat-slot"${useArc ? seatArcStyle(i, G.P.length) : ''}>
-            ${feltBetZone(q, i)}
-            <div class="p${cu && cu.p === i ? ' act' : ''}${q.out ? ' out' : ''}">
-              <div class="nm"><span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span></div>
-              <div class="mut">Crédits : <b>${fmt(q.points)}</b></div>${ph === 'bet' ? bu(q, i) : hs(q, i)}
-            </div>
-          </div>`).join('')}</div>
+        <div class="pl${useArc ? ' arc' : ''}">${G.P.map((q, i) => `<div class="seat-slot"${useArc ? seatArcStyle(i, G.P.length) : ''}>
+          ${feltBetZone(q, i)}
+          <div class="p${cu && cu.p === i ? ' act' : ''}${q.out ? ' out' : ''}">
+            <div class="nm"><span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span></div>
+            <div class="mut">Crédits : <b>${fmt(q.points)}</b></div>${ph === 'bet' ? bu(q, i) : hs(q, i)}
+          </div>
+        </div>`).join('')}</div>
       </div>
-      <div class="ctl"><div class="msg">${G.msg}</div>${b}<div class="mut">Sabot : ${G.shoe.length} cartes</div></div>
+      <div class="ctl"><div class="msg">${esc(G.msg)}</div>${b}<div class="mut">Sabot : ${G.shoe.length} cartes</div></div>
     </div>
-    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}
-  `;
+    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}`;
 }
 
-/* --- Utilitaires & Timers globaux --- */
+/* Utilitaires & Timers */
 function bindNumericInputs() {
   $('#app').querySelectorAll('input[inputmode="numeric"]').forEach(inp => {
     inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); };
   });
 }
-
 function renderCurrentView() {
   if (appView === 'online-lobby') renderOnlineLobby();
   else if (appView === 'online-game') renderOnlineGame();
@@ -2060,49 +1427,30 @@ setInterval(() => {
   }
 }, 1000);
 
-setInterval(() => {
-  if (appView === 'online-lobby') fetchOnlineRooms();
-}, 6000);
+setInterval(() => { if (appView === 'online-lobby') fetchOnlineRooms(); }, 6000);
 
-/* --- Gestionnaire de clics centralisé --- */
+/* Clics centralisés */
 $('#app').onclick = e => {
   const mode = e.target.closest('[data-mode]');
   if (mode) {
-    const target = mode.dataset.mode;
     authNotice = null; onlineNotice = null;
-    if (target === 'online') {
-      appView = 'online-lobby';
-      renderOnlineLobby();
-      fetchOnlineRooms();
-    } else {
-      if (myAccount && !seated.length) seated.push({ ...myAccount, last: 25 });
-      appView = 'local-lobby';
-      renderLocalLobby();
-    }
+    if (mode.dataset.mode === 'online') { appView = 'online-lobby'; renderOnlineLobby(); fetchOnlineRooms(); }
+    else { if (myAccount && !seated.length) seated.push({ ...myAccount, last: 25 }); appView = 'local-lobby'; renderLocalLobby(); }
     return;
   }
-
   const tab = e.target.closest('[data-tab]');
   if (tab) { authTab = tab.dataset.tab; authNotice = null; return renderCurrentView(); }
 
-  if (e.target.closest('[data-logout-online]')) {
-    myAccount = null; authNotice = null; return renderOnlineLobby();
-  }
+  if (e.target.closest('[data-logout-online]')) { myAccount = null; authNotice = null; return renderOnlineLobby(); }
   if (e.target.closest('[data-wheel-online]')) return openWheelModal({ mode: 'online' });
   if (e.target.closest('[data-reload-online]')) return onlineReload(false);
-  if (e.target.closest('[data-save-cat-online]')) {
-    const sel = $('#fix-cat-online');
-    if (sel && sel.value) handleAssignCategory(myAccount, sel.value);
-    return;
-  }
+  if (e.target.closest('[data-save-cat-online]')) { const sel = $('#fix-cat-online'); if (sel && sel.value) handleAssignCategory(myAccount, sel.value); return; }
   if (e.target.closest('[data-refresh-rooms]')) return fetchOnlineRooms();
 
   const mpJoin = e.target.closest('[data-mp-join]');
   if (mpJoin && !mpJoin.disabled) return joinOnlineTable(mpJoin.dataset.mpJoin);
   if (e.target.closest('[data-mp-leave]')) return leaveOnlineTable();
-  if (e.target.closest('[data-mp-toggle-lb]')) {
-    showLbInGame = !showLbInGame; renderOnlineGame(); if (showLbInGame) fetchLeaderboard(); return;
-  }
+  if (e.target.closest('[data-mp-toggle-lb]')) { showLbInGame = !showLbInGame; renderOnlineGame(); if (showLbInGame) fetchLeaderboard(); return; }
   if (e.target.closest('[data-mp-reload]')) return onlineReload(true);
   if (e.target.closest('[data-mp-next]')) return onlineNextRound();
 
@@ -2124,29 +1472,25 @@ $('#app').onclick = e => {
   const rel = e.target.closest('[data-reload-seat]');
   if (rel) {
     const p = seated[+rel.dataset.reloadSeat];
-    if (p && p.accountKey && p.points < 5) {
-      p.points += RELOAD_POINTS; syncLocalPlayer(p, { reloads: 1 });
-      authNotice = { type: 'ok', text: `+${RELOAD_POINTS} crédits ajoutés à ${p.name}.` };
-      renderLocalLobby(); syncQueue.then(() => fetchLeaderboard());
+    if (p && p.points < 5) {
+      const info = reloadInfo(p.points);
+      p.points += info.amount;
+      if (p.accountKey) syncLocalPlayer(p, { reloads: 1 });
+      authNotice = { type: 'ok', text: `${p.name} : ${info.msg}` };
+      renderLocalLobby();
+      if (p.accountKey) syncQueue.then(() => fetchLeaderboard());
     }
     return;
   }
   const wh = e.target.closest('[data-wheel-seat]');
   if (wh) return openWheelModal({ mode: 'local', idx: +wh.dataset.wheelSeat });
   const scat = e.target.closest('[data-save-cat]');
-  if (scat) {
-    const idx = +scat.dataset.saveCat;
-    const sel = $(`#fix-cat-${idx}`);
-    if (sel && sel.value) handleAssignCategory(seated[idx], sel.value);
-    return;
-  }
+  if (scat) { const idx = +scat.dataset.saveCat, sel = $(`#fix-cat-${idx}`); if (sel && sel.value) handleAssignCategory(seated[idx], sel.value); return; }
 
   const lbCat = e.target.closest('[data-lb-cat]');
   if (lbCat) {
-    selectedLbCat = lbCat.dataset.lbCat;
-    leaderboardLoaded = false;
-    const panel = $('#lb-panel');
-    if (panel) panel.innerHTML = leaderboardSectionHtml();
+    selectedLbCat = lbCat.dataset.lbCat; leaderboardLoaded = false;
+    const panel = $('#lb-panel'); if (panel) panel.innerHTML = leaderboardSectionHtml();
     return fetchLeaderboard();
   }
   if (e.target.closest('[data-refresh-lb]')) return fetchLeaderboard();
