@@ -144,23 +144,6 @@ button.k:active:not(:disabled){transform:scale(.92)}
 .dl{text-align:center;position:relative;z-index:2}
 .dl .cards{justify-content:center}
 .lab{font-weight:700;font-size:17px;text-shadow:0 1px 3px #0007}
-.dealer-avatar{
-  width:78px;
-  height:78px;
-  margin:6px auto 8px;
-  border-radius:50%;
-  padding:3px;
-  background:linear-gradient(135deg,#38bdf8,#007db3);
-  box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.16);
-}
-.dealer-avatar img{
-  width:100%;
-  height:100%;
-  display:block;
-  border-radius:50%;
-  object-fit:cover;
-  object-position:center 22%;
-}
 .felt-arc{
   display:block;
   width:min(100%,860px);
@@ -211,7 +194,6 @@ button.k:active:not(:disabled){transform:scale(.92)}
     border-radius:26px 26px 46% 46% / 26px 26px 56px 56px;
     padding:14px 14px 54px;
   }
-  .dealer-avatar{width:64px;height:64px}
   .felt-arc{height:54px}
 }
 .p{
@@ -524,10 +506,6 @@ function dealerRackHtml() {
   return `<div class="dealer-rack" aria-hidden="true">${cols.map(c => `<span class="rack-col" style="--rc:${c}"></span>`).join('')}</div>`;
 }
 
-function dealerAvatarHtml() {
-  return `<div class="dealer-avatar"><img src="channels4_profile.jpg" alt="Croupier"></div>`;
-}
-
 function feltArcHtml(uid, text) {
   return `<svg class="felt-arc" viewBox="0 0 860 92" aria-hidden="true">
     <path d="M 38 10 Q 430 112 822 10" fill="none" stroke="rgba(0,159,227,.45)" stroke-width="2"/>
@@ -663,4 +641,1523 @@ let authTab = 'login';
 let authNotice = null;
 let authBusy = false;
 
-let my
+let myAccount = null;
+
+let onlineRooms = [];
+let onlineRoomsLoaded = false;
+let onlineNotice = null;
+let mpTable = null;
+let mpChannel = null;
+let mpPollTimer = null;
+let mpTickLock = false;
+let mpActionBusy = false;
+let mpBetDraft = 25;
+let mpLastPhase = null;
+let mpLastStateSig = '';
+let showLbInGame = false;
+
+let mpSeenCards = { dealer: 0, seats: {} };
+let mpFlipKeys = new Set();
+let mpRevealActive = false;
+let mpDealerShown = 0;
+let mpRevealToken = 0;
+let mpEndGraceUntil = 0;
+
+let seated = [];
+let G = { ph: 'setup' };
+let syncQueue = Promise.resolve();
+
+let selectedLbCat = 'ALL';
+let leaderboardData = [];
+let leaderboardLoaded = false;
+let leaderboardError = null;
+
+let wheelState = {
+  open: false,
+  target: null,
+  spinning: false,
+  angle: 0,
+  resultText: '',
+  isJackpot: false,
+  errorText: ''
+};
+
+/* --- Classements --- */
+async function fetchLeaderboard() {
+  if (!sb) { setDbStatus(false, 'Connexion impossible'); return; }
+  const catParam = selectedLbCat === 'ALL' ? null : selectedLbCat;
+  const { data, error } = await sb.rpc('pbj_leaderboard', { p_category: catParam });
+  if (error) {
+    leaderboardError = 'Impossible de charger le classement.';
+    setDbStatus(false, 'Erreur Supabase');
+  } else {
+    leaderboardError = null;
+    leaderboardLoaded = true;
+    leaderboardData = (data || []).map(r => ({
+      id: r.id,
+      category: r.category || '—',
+      points: Number(r.points),
+      hands: Number(r.hands || 0),
+      wins: Number(r.wins || 0),
+      blackjacks: Number(r.blackjacks || 0)
+    }));
+    setDbStatus(true, 'Synchronisé en ligne');
+  }
+  const box = $('#lb-box');
+  if (box) box.innerHTML = leaderboardTableHtml();
+}
+
+function leaderboardSectionHtml() {
+  const tabs = [
+    `<button type="button" class="${selectedLbCat === 'ALL' ? 'on' : ''}" data-lb-cat="ALL">Général</button>`,
+    ...CATEGORIES.map(c => `<button type="button" class="${selectedLbCat === c ? 'on' : ''}" data-lb-cat="${c}">${c}</button>`)
+  ].join('');
+  const title = selectedLbCat === 'ALL' ? 'Classement général' : `Classement — ${selectedLbCat}`;
+  return `
+    <div class="panel-head">
+      <h2>${title}</h2>
+      <button type="button" class="sec" data-refresh-lb="1">Actualiser</button>
+    </div>
+    <div class="cat-tabs" role="tablist">${tabs}</div>
+    <div id="lb-box">${leaderboardTableHtml()}</div>`;
+}
+
+function leaderboardTableHtml() {
+  if (!sb) return '<p class="empty">Impossible de charger Supabase.</p>';
+  if (leaderboardError) return `<div class="notice err">${esc(leaderboardError)}</div>`;
+  if (!leaderboardLoaded) return '<p class="empty">Chargement du classement en ligne…</p>';
+  if (!leaderboardData.length) {
+    return selectedLbCat === 'ALL'
+      ? '<p class="empty">Aucun compte enregistré pour le moment.</p>'
+      : `<p class="empty">Aucun joueur classé dans la catégorie <b>${esc(selectedLbCat)}</b> pour le moment.</p>`;
+  }
+  const showCatCol = selectedLbCat === 'ALL';
+  return `<div class="lb-wrap"><table class="lb">
+    <thead><tr>
+      <th>#</th>
+      <th>Identifiant</th>
+      ${showCatCol ? '<th>Catégorie</th>' : ''}
+      <th class="num">Crédits</th>
+      <th class="num">Mains</th>
+      <th class="num">Victoires</th>
+      <th class="num">Blackjacks</th>
+    </tr></thead>
+    <tbody>${leaderboardData.map((a, i) => `<tr>
+      <td><b>${i + 1}</b></td>
+      <td>${esc(a.id)}</td>
+      ${showCatCol ? `<td><span class="badge cat">${esc(a.category)}</span></td>` : ''}
+      <td class="num"><b>${fmt(a.points)}</b></td>
+      <td class="num">${a.hands}</td>
+      <td class="num">${a.wins}</td>
+      <td class="num">${a.blackjacks}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
+}
+
+/* ============================================================
+   AUTHENTIFICATION (PARTAGÉE EN LIGNE / LOCAL)
+   ============================================================ */
+async function handleLogin(idRaw, pin, targetMode) {
+  if (!sb) { authNotice = { type: 'err', text: 'Impossible de joindre Supabase.' }; return renderCurrentView(); }
+  if (targetMode === 'local' && seated.length >= MAX_LOCAL_PLAYERS) {
+    authNotice = { type: 'err', text: `La table est complète (${MAX_LOCAL_PLAYERS} joueurs max).` };
+    return renderCurrentView();
+  }
+  const v = validateId(idRaw);
+  if (v.err) { authNotice = { type: 'err', text: v.err }; return renderCurrentView(); }
+  if (!validatePin(pin)) { authNotice = { type: 'err', text: 'Le code doit contenir exactement 6 chiffres.' }; return renderCurrentView(); }
+  if (targetMode === 'local' && seated.some(p => p.accountKey === v.key)) {
+    authNotice = { type: 'err', text: `${v.id} est déjà assis à la table.` };
+    return renderCurrentView();
+  }
+
+  authBusy = true; authNotice = null; renderCurrentView();
+  const pinHash = hashPin(v.key, pin);
+  const { data, error } = await sb.rpc('pbj_login', { p_display_id: v.id, p_pin_hash: pinHash });
+  authBusy = false;
+
+  if (error) { authNotice = { type: 'err', text: 'Erreur de connexion au serveur Supabase.' }; setDbStatus(false, 'Erreur Supabase'); return renderCurrentView(); }
+  if (data && data.error) { authNotice = { type: 'err', text: data.error }; return renderCurrentView(); }
+
+  updateServerOffset(data.server_now);
+  const acc = {
+    name: data.id,
+    accountKey: data.id_key,
+    pinHash,
+    category: data.category || null,
+    lastWheelAt: data.last_wheel_at || null,
+    points: Number(data.points),
+    last: 25
+  };
+
+  if (targetMode === 'online') {
+    myAccount = acc;
+    authNotice = { type: 'ok', text: `Connecté en tant que ${acc.name} (${fmt(acc.points)} crédits).` };
+  } else {
+    seated.push(acc);
+    if (!myAccount) myAccount = { ...acc };
+    authNotice = { type: 'ok', text: `${acc.name} a rejoint la table locale (${fmt(acc.points)} crédits).` };
+  }
+
+  setDbStatus(true, 'Synchronisé en ligne');
+  renderCurrentView();
+  fetchLeaderboard();
+}
+
+async function handleRegister(idRaw, category, pin, pin2, targetMode) {
+  if (!sb) { authNotice = { type: 'err', text: 'Impossible de joindre Supabase.' }; return renderCurrentView(); }
+  if (targetMode === 'local' && seated.length >= MAX_LOCAL_PLAYERS) {
+    authNotice = { type: 'err', text: `La table est complète (${MAX_LOCAL_PLAYERS} joueurs max).` };
+    return renderCurrentView();
+  }
+  const v = validateId(idRaw);
+  if (v.err) { authNotice = { type: 'err', text: v.err }; return renderCurrentView(); }
+  if (!CATEGORIES.includes(category)) { authNotice = { type: 'err', text: 'Veuillez sélectionner votre catégorie.' }; return renderCurrentView(); }
+  if (!validatePin(pin)) { authNotice = { type: 'err', text: 'Le code doit contenir exactement 6 chiffres.' }; return renderCurrentView(); }
+  if (pin !== pin2) { authNotice = { type: 'err', text: 'Les deux codes à 6 chiffres ne correspondent pas.' }; return renderCurrentView(); }
+
+  authBusy = true; authNotice = null; renderCurrentView();
+  const pinHash = hashPin(v.key, pin);
+  const { data, error } = await sb.rpc('pbj_register', { p_display_id: v.id, p_pin_hash: pinHash, p_category: category });
+  authBusy = false;
+
+  if (error) { authNotice = { type: 'err', text: 'Erreur lors de la création du compte sur Supabase.' }; setDbStatus(false, 'Erreur Supabase'); return renderCurrentView(); }
+  if (data && data.error) { authNotice = { type: 'err', text: data.error }; return renderCurrentView(); }
+
+  updateServerOffset(data.server_now);
+  const acc = {
+    name: data.id,
+    accountKey: data.id_key,
+    pinHash,
+    category: data.category,
+    lastWheelAt: data.last_wheel_at || null,
+    points: Number(data.points),
+    last: 25
+  };
+
+  if (targetMode === 'online') {
+    myAccount = acc;
+    authNotice = { type: 'ok', text: `Compte « ${acc.name} » (${acc.category}) créé avec ${fmt(acc.points)} crédits !` };
+  } else {
+    seated.push(acc);
+    if (!myAccount) myAccount = { ...acc };
+    authNotice = { type: 'ok', text: `Compte « ${acc.name} » (${acc.category}) créé avec ${fmt(acc.points)} crédits !` };
+  }
+
+  setDbStatus(true, 'Synchronisé en ligne');
+  renderCurrentView();
+  fetchLeaderboard();
+}
+
+async function handleAssignCategory(accObj, category) {
+  if (!sb || !accObj || !accObj.accountKey || !CATEGORIES.includes(category)) return;
+  const { data, error } = await sb.rpc('pbj_set_category', {
+    p_id_key: accObj.accountKey,
+    p_pin_hash: accObj.pinHash,
+    p_category: category
+  });
+  if (error || (data && data.error)) {
+    authNotice = { type: 'err', text: (data && data.error) || 'Erreur lors de l’enregistrement.' };
+  } else {
+    accObj.category = data.category;
+    if (myAccount && myAccount.accountKey === accObj.accountKey) myAccount.category = data.category;
+    seated.forEach(s => { if (s.accountKey === accObj.accountKey) s.category = data.category; });
+    authNotice = { type: 'ok', text: `Catégorie ${data.category} enregistrée.` };
+    fetchLeaderboard();
+  }
+  renderCurrentView();
+}
+
+/* ============================================================
+   ROUE DE LA FORTUNE 24H
+   ============================================================ */
+function getWheelAccount() {
+  if (!wheelState.target) return null;
+  if (wheelState.target.mode === 'online') return myAccount;
+  return seated[wheelState.target.idx] || null;
+}
+
+function buildWheelSvg(angle) {
+  const r = 100;
+  const slices = WHEEL_SLICES.map((s, i) => {
+    const a1 = (-120 + i * 60) * Math.PI / 180;
+    const a2 = (-60 + i * 60) * Math.PI / 180;
+    const x1 = (r * Math.cos(a1)).toFixed(2), y1 = (r * Math.sin(a1)).toFixed(2);
+    const x2 = (r * Math.cos(a2)).toFixed(2), y2 = (r * Math.sin(a2)).toFixed(2);
+    return `
+      <path d="M 0 0 L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#fff" stroke-width="2"/>
+      <g transform="rotate(${i * 60})">
+        <text x="0" y="-63" text-anchor="middle" dominant-baseline="middle" fill="${s.text}" font-weight="800" font-size="${s.val === 1000 ? '14' : '16'}" font-family="system-ui,sans-serif">${s.label}</text>
+      </g>`;
+  }).join('');
+
+  const pegs = Array.from({ length: 12 }, (_, i) => {
+    const a = (i * 30) * Math.PI / 180;
+    return `<circle cx="${(104 * Math.cos(a)).toFixed(1)}" cy="${(104 * Math.sin(a)).toFixed(1)}" r="2.6" fill="${i % 2 ? '#fff' : '#7cd4f8'}"/>`;
+  }).join('');
+
+  return `<svg id="wheel-svg" class="wheel-svg" viewBox="-112 -112 224 224" style="transform:rotate(${angle}deg)">
+    <circle cx="0" cy="0" r="109" fill="#3b2314" stroke="#009fe3" stroke-width="3"/>
+    ${pegs}${slices}
+    <circle cx="0" cy="0" r="19" fill="#fbfcfb" stroke="#009fe3" stroke-width="4"/>
+    <text x="0" y="1" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="800" fill="#004875">24h</text>
+  </svg>`;
+}
+
+function openWheelModal(target) {
+  wheelState = { open: true, target, spinning: false, angle: 0, resultText: '', isJackpot: false, errorText: '' };
+  renderWheelModal();
+}
+
+function closeWheelModal() {
+  if (wheelState.spinning) return;
+  wheelState.open = false;
+  $('#wheel-modal').innerHTML = '';
+}
+
+function renderWheelModal() {
+  if (!wheelState.open) { $('#wheel-modal').innerHTML = ''; return; }
+  const p = getWheelAccount();
+  if (!p) { wheelState.open = false; $('#wheel-modal').innerHTML = ''; return; }
+
+  const rem = wheelRemainingMs(p.lastWheelAt);
+  const canSpin = !wheelState.spinning && rem === 0;
+
+  $('#wheel-modal').innerHTML = `
+    <div class="modal-bg" id="wheel-bg">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Roue de la fortune">
+        <h3>Roue de la fortune</h3>
+        <p class="sub-m"><b>${esc(p.name)}</b> — Solde actuel : <b id="wheel-bal">${fmt(p.points)} crédits</b></p>
+        <div class="wheel-stage">
+          <div class="wheel-ptr"></div>
+          ${buildWheelSvg(wheelState.angle)}
+        </div>
+        <div class="wheel-res" id="wheel-res">
+          ${wheelState.errorText
+            ? `<div class="notice err" style="margin:0;width:100%">${esc(wheelState.errorText)}</div>`
+            : wheelState.resultText
+              ? `<div class="wheel-win${wheelState.isJackpot ? ' jackpot' : ''}">${esc(wheelState.resultText)}</div>`
+              : rem > 0
+                ? `<div class="mut">Prochain tour disponible dans <b data-wheel-modal-cd="1">${fmtCountdown(rem)}</b></div>`
+                : `<div class="mut">Tentez votre chance pour gagner jusqu’à 1 000 crédits !</div>`}
+        </div>
+        <div class="wheel-act">
+          <button type="button" id="spin-go"${canSpin ? '' : ' disabled'}>${wheelState.spinning ? 'La roue tourne…' : rem > 0 ? 'Déjà tournée (24h)' : 'Tourner la roue'}</button>
+          <button type="button" class="sec" id="wheel-close"${wheelState.spinning ? ' disabled' : ''}>Fermer</button>
+        </div>
+        <div class="wheel-legend">Lots : 100 • 200 • 300 • 400 • 500 • ★ Jackpot 1 000 crédits</div>
+      </div>
+    </div>`;
+
+  $('#wheel-close').onclick = closeWheelModal;
+  $('#wheel-bg').onclick = e => { if (e.target.id === 'wheel-bg') closeWheelModal(); };
+  $('#spin-go').onclick = spinWheel;
+}
+
+async function spinWheel() {
+  const p = getWheelAccount();
+  if (!sb || !p || !p.accountKey || wheelState.spinning) return;
+  if (wheelRemainingMs(p.lastWheelAt) > 0) return;
+
+  wheelState.spinning = true; wheelState.errorText = ''; wheelState.resultText = '';
+  const spinBtn = $('#spin-go'), closeBtn = $('#wheel-close'), resBox = $('#wheel-res');
+  if (spinBtn) { spinBtn.disabled = true; spinBtn.textContent = 'Tirage en cours…'; }
+  if (closeBtn) closeBtn.disabled = true;
+  if (resBox) resBox.innerHTML = '<div class="mut">Lancement de la roue…</div>';
+
+  await syncQueue;
+  const { data, error } = await sb.rpc('pbj_spin_wheel', { p_id_key: p.accountKey, p_pin_hash: p.pinHash });
+
+  if (error || (data && data.error)) {
+    wheelState.spinning = false;
+    if (data && data.server_now) updateServerOffset(data.server_now);
+    if (data && data.last_wheel_at) p.lastWheelAt = data.last_wheel_at;
+    wheelState.errorText = (data && data.error) || 'Erreur lors du tirage.';
+    renderWheelModal();
+    renderCurrentView();
+    return;
+  }
+
+  updateServerOffset(data.server_now);
+  const prize = Number(data.prize);
+  const newPoints = Number(data.points);
+  const sliceIdx = WHEEL_SLICES.findIndex(s => s.val === prize);
+  const targetIdx = sliceIdx >= 0 ? sliceIdx : 0;
+
+  const jitter = Math.round((Math.random() - 0.5) * 32);
+  const currentMod = ((wheelState.angle % 360) + 360) % 360;
+  const targetMod = ((360 - targetIdx * 60 + jitter) % 360 + 360) % 360;
+  const delta = (targetMod - currentMod + 360) % 360;
+  wheelState.angle += 6 * 360 + delta;
+
+  const svg = $('#wheel-svg');
+  if (spinBtn) spinBtn.textContent = 'La roue tourne…';
+  if (svg) {
+    svg.style.transition = 'transform 4.6s cubic-bezier(0.12, 0.85, 0.14, 1)';
+    requestAnimationFrame(() => { svg.style.transform = `rotate(${wheelState.angle}deg)`; });
+  }
+
+  await sl(4750);
+
+  p.points = newPoints;
+  p.lastWheelAt = data.last_wheel_at;
+  if (myAccount && myAccount.accountKey === p.accountKey) {
+    myAccount.points = newPoints; myAccount.lastWheelAt = data.last_wheel_at;
+  }
+  seated.forEach(s => {
+    if (s.accountKey === p.accountKey) { s.points = newPoints; s.lastWheelAt = data.last_wheel_at; }
+  });
+
+  wheelState.spinning = false;
+  wheelState.isJackpot = prize === 1000;
+  wheelState.resultText = prize === 1000
+    ? '★ JACKPOT ! +1 000 crédits remportés !'
+    : `Bravo ! +${fmt(prize)} crédits ajoutés à votre compte !`;
+
+  const bal = $('#wheel-bal');
+  if (bal) bal.textContent = `${fmt(p.points)} crédits`;
+  if (resBox) resBox.innerHTML = `<div class="wheel-win${wheelState.isJackpot ? ' jackpot' : ''}">${esc(wheelState.resultText)}</div>`;
+  if (spinBtn) { spinBtn.disabled = true; spinBtn.textContent = 'Déjà tournée (24h)'; }
+  if (closeBtn) closeBtn.disabled = false;
+
+  renderCurrentView();
+  fetchLeaderboard();
+}
+
+/* ============================================================
+   MULTIJOUEUR EN LIGNE (LOBBY + TEMPS RÉEL + RÉVÉLATION 1 PAR 1)
+   ============================================================ */
+async function fetchOnlineRooms() {
+  if (!sb) return;
+  const { data, error } = await sb.rpc('mp_list_tables');
+  if (error) {
+    onlineNotice = { type: 'err', text: 'Impossible de charger les tables en cours.' };
+  } else {
+    onlineRoomsLoaded = true;
+    onlineRooms = data || [];
+  }
+  if (appView === 'online-lobby') {
+    const box = $('#rooms-box');
+    if (box) box.innerHTML = roomsListHtml();
+  }
+}
+
+function roomsListHtml() {
+  if (!onlineRoomsLoaded) return '<p class="empty">Chargement des tables en cours…</p>';
+  if (!onlineRooms.length) return '<p class="empty">Aucune table ouverte pour le moment. Créez-en une ci-dessous !</p>';
+  return `<div class="room-list">${onlineRooms.map(r => {
+    const full = r.player_count >= r.max_seats;
+    const statusLabel = r.player_count === 0 ? 'Libre'
+      : r.phase === 'bet' ? 'Mises en cours'
+      : r.phase === 'play' ? 'Manche en cours' : 'Fin de manche';
+    const names = Array.isArray(r.players) && r.players.length ? r.players.join(', ') : 'Aucun joueur assis';
+    return `<div class="room">
+      <div class="room-info">
+        <div class="room-top">
+          <span>${esc(r.name)}</span>
+          <span class="badge ${r.player_count > 0 ? 'live' : 'gst'}">${statusLabel}</span>
+          <span class="badge acc">${r.player_count}/${r.max_seats}</span>
+        </div>
+        <div class="mut">${esc(names)}</div>
+      </div>
+      <div class="room-act">
+        <button type="button" data-mp-join="${esc(r.id)}"${!myAccount || full ? ' disabled' : ''}>${full ? 'Complète' : 'S’asseoir'}</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function cleanupOnlineTableSub() {
+  mpRevealToken++;
+  mpRevealActive = false;
+  mpEndGraceUntil = 0;
+  mpLastStateSig = '';
+  if (mpChannel && sb) { sb.removeChannel(mpChannel); mpChannel = null; }
+  if (mpPollTimer) { clearInterval(mpPollTimer); mpPollTimer = null; }
+}
+
+function recordPlayerFlips(seats, animate) {
+  const nextSeats = {};
+  for (const s of seats) {
+    const hands = Array.isArray(s.hands) ? s.hands : [];
+    hands.forEach((h, j) => {
+      const cards = Array.isArray(h.c) ? h.c : [];
+      const key = `${s.id_key}:${j}`;
+      const prev = mpSeenCards.seats[key] || 0;
+      if (animate) {
+        for (let k = prev; k < cards.length; k++) mpFlipKeys.add(`s:${s.id_key}:${j}:${k}`);
+      }
+      nextSeats[key] = cards.length;
+    });
+  }
+  mpSeenCards.seats = nextSeats;
+}
+
+async function runMpDealerReveal(token, totalDealerCards) {
+  await sl(750);
+  for (let idx = mpDealerShown; idx < totalDealerCards; idx++) {
+    if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
+    mpDealerShown = idx + 1;
+    mpSeenCards.dealer = mpDealerShown;
+    mpFlipKeys.clear();
+    mpFlipKeys.add('d:' + idx);
+    renderOnlineGame();
+    await sl(1350);
+  }
+  if (token !== mpRevealToken || appView !== 'online-game' || !mpTable || mpTable.phase !== 'end') return;
+  mpRevealActive = false;
+  mpEndGraceUntil = Date.now() + 4000;
+  renderOnlineGame();
+  if (showLbInGame) fetchLeaderboard();
+}
+
+function applyMpTableState(tbl, serverNow) {
+  if (serverNow) updateServerOffset(serverNow);
+  if (!tbl) return;
+
+  const sig = JSON.stringify([tbl.updated_at, tbl.phase, tbl.cur_seat, tbl.cur_hand, tbl.dealer_cards, tbl.seats, tbl.message]);
+  if (sig === mpLastStateSig) return;
+  mpLastStateSig = sig;
+
+  const prevPhase = mpLastPhase;
+  const sameEnd = prevPhase === 'end' && tbl.phase === 'end';
+  mpTable = tbl;
+  mpLastPhase = tbl.phase;
+
+  const seats = Array.isArray(tbl.seats) ? tbl.seats : [];
+  const dealer = Array.isArray(tbl.dealer_cards) ? tbl.dealer_cards : [];
+
+  if (myAccount) {
+    const me = seats.find(s => s.id_key === myAccount.accountKey);
+    if (me) {
+      myAccount.points = Number(me.points);
+      if (prevPhase !== 'bet' && tbl.phase === 'bet') {
+        const pref = Number(me.last_bet || 25);
+        mpBetDraft = me.points >= 5 ? Math.min(pref, Math.floor(me.points)) : 0;
+      } else if (mpBetDraft > Math.floor(me.points)) {
+        mpBetDraft = Math.floor(me.points);
+      }
+    }
+  }
+
+  mpFlipKeys.clear();
+
+  if (tbl.phase === 'bet') {
+    mpRevealToken++;
+    mpRevealActive = false;
+    mpEndGraceUntil = 0;
+    mpDealerShown = 0;
+    mpSeenCards = { dealer: 0, seats: {} };
+  } else if (tbl.phase === 'play') {
+    mpRevealToken++;
+    mpRevealActive = false;
+    mpEndGraceUntil = 0;
+    const animate = prevPhase !== null;
+    recordPlayerFlips(seats, animate);
+    if (animate) {
+      for (let k = mpSeenCards.dealer; k < dealer.length; k++) mpFlipKeys.add('d:' + k);
+    }
+    mpSeenCards.dealer = dealer.length;
+    mpDealerShown = dealer.length;
+  } else if (tbl.phase === 'end') {
+    if (!sameEnd && (prevPhase === 'play' || prevPhase === 'bet') && dealer.length > 1) {
+      recordPlayerFlips(seats, true);
+      if (mpSeenCards.dealer === 0 && dealer.length > 0) {
+        mpFlipKeys.add('d:0');
+        mpSeenCards.dealer = 1;
+      }
+      mpDealerShown = Math.max(1, Math.min(mpSeenCards.dealer, dealer.length - 1));
+      mpRevealActive = true;
+      mpEndGraceUntil = 0;
+      const token = ++mpRevealToken;
+      if (appView === 'online-game') renderOnlineGame();
+      runMpDealerReveal(token, dealer.length);
+      return;
+    } else if (!sameEnd) {
+      mpRevealToken++;
+      mpRevealActive = false;
+      mpEndGraceUntil = 0;
+      recordPlayerFlips(seats, prevPhase !== null);
+      mpSeenCards.dealer = dealer.length;
+      mpDealerShown = dealer.length;
+    }
+  }
+
+  if (appView === 'online-game') renderOnlineGame();
+}
+
+function subscribeToOnlineTable(tableId) {
+  cleanupOnlineTableSub();
+  mpChannel = sb
+    .channel('pbj-room-' + tableId)
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'mp_tables',
+      filter: 'id=eq.' + tableId
+    }, payload => {
+      if (payload.new) applyMpTableState(payload.new, null);
+    })
+    .subscribe(status => {
+      if (status === 'SUBSCRIBED') setDbStatus(true, 'Temps réel actif');
+    });
+
+  mpPollTimer = setInterval(async () => {
+    if (appView !== 'online-game' || !mpTable) return;
+    const { data } = await sb.rpc('mp_get_table', { p_table_id: mpTable.id });
+    if (data && data.ok && data.table) applyMpTableState(data.table, data.server_now);
+  }, 4000);
+}
+
+async function joinOnlineTable(tableId) {
+  if (!sb || !myAccount) {
+    onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte à gauche pour vous asseoir.' };
+    return renderOnlineLobby();
+  }
+  const cleanId = String(tableId || '').trim().toLowerCase();
+  if (!cleanId) return;
+
+  onlineNotice = null;
+  const { data, error } = await sb.rpc('mp_join_table', {
+    p_table_id: cleanId,
+    p_id_key: myAccount.accountKey,
+    p_pin_hash: myAccount.pinHash
+  });
+  if (error || (data && data.error)) {
+    onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de rejoindre cette table.' };
+    return renderOnlineLobby();
+  }
+
+  mpLastPhase = null;
+  mpLastStateSig = '';
+  mpSeenCards = { dealer: 0, seats: {} };
+  showLbInGame = false;
+  appView = 'online-game';
+  subscribeToOnlineTable(data.table.id);
+  applyMpTableState(data.table, data.server_now);
+}
+
+async function createOnlineTable(nameRaw) {
+  if (!sb || !myAccount) {
+    onlineNotice = { type: 'err', text: 'Connectez-vous d’abord à votre compte pour créer une table.' };
+    return renderOnlineLobby();
+  }
+  onlineNotice = null;
+  const { data, error } = await sb.rpc('mp_create_table', {
+    p_name: nameRaw,
+    p_is_public: true,
+    p_id_key: myAccount.accountKey,
+    p_pin_hash: myAccount.pinHash
+  });
+  if (error || (data && data.error)) {
+    onlineNotice = { type: 'err', text: (data && data.error) || 'Impossible de créer la table.' };
+    return renderOnlineLobby();
+  }
+  mpLastPhase = null;
+  mpLastStateSig = '';
+  mpSeenCards = { dealer: 0, seats: {} };
+  showLbInGame = false;
+  appView = 'online-game';
+  subscribeToOnlineTable(data.table.id);
+  applyMpTableState(data.table, data.server_now);
+}
+
+async function leaveOnlineTable() {
+  const tid = mpTable && mpTable.id;
+  cleanupOnlineTableSub();
+  if (sb && myAccount && tid) {
+    await sb.rpc('mp_leave_table', {
+      p_table_id: tid,
+      p_id_key: myAccount.accountKey,
+      p_pin_hash: myAccount.pinHash
+    });
+  }
+  mpTable = null;
+  mpLastPhase = null;
+  appView = 'online-lobby';
+  renderOnlineLobby();
+  fetchOnlineRooms();
+  fetchLeaderboard();
+}
+
+async function onlinePlaceBet(betVal) {
+  if (!sb || !myAccount || !mpTable || mpActionBusy) return;
+  mpActionBusy = true;
+  renderOnlineGame();
+  const { data, error } = await sb.rpc('mp_place_bet', {
+    p_table_id: mpTable.id,
+    p_id_key: myAccount.accountKey,
+    p_pin_hash: myAccount.pinHash,
+    p_bet: betVal
+  });
+  mpActionBusy = false;
+  if (error || (data && data.error)) {
+    onlineNotice = { type: 'err', text: (data && data.error) || 'Erreur de mise.' };
+    renderOnlineGame();
+    return;
+  }
+  onlineNotice = null;
+  applyMpTableState(data.table, data.server_now);
+}
+
+async function onlineAction(action) {
+  if (!sb || !myAccount || !mpTable || mpActionBusy) return;
+  mpActionBusy = true;
+  renderOnlineGame();
+  const { data, error } = await sb.rpc('mp_action', {
+    p_table_id: mpTable.id,
+    p_id_key: myAccount.accountKey,
+    p_pin_hash: myAccount.pinHash,
+    p_action: action
+  });
+  mpActionBusy = false;
+  if (error || (data && data.error)) {
+    onlineNotice = { type: 'err', text: (data && data.error) || 'Action impossible.' };
+    renderOnlineGame();
+    return;
+  }
+  onlineNotice = null;
+  applyMpTableState(data.table, data.server_now);
+}
+
+async function onlineNextRound() {
+  if (!sb || !mpTable || mpActionBusy || mpRevealActive) return;
+  mpActionBusy = true;
+  const { data } = await sb.rpc('mp_next_round', { p_table_id: mpTable.id });
+  mpActionBusy = false;
+  if (data && data.ok && data.table) applyMpTableState(data.table, data.server_now);
+}
+
+async function onlineReload(inGame) {
+  if (!sb || !myAccount) return;
+  const { data, error } = await sb.rpc('mp_reload', {
+    p_table_id: (inGame && mpTable) ? mpTable.id : '',
+    p_id_key: myAccount.accountKey,
+    p_pin_hash: myAccount.pinHash
+  });
+  if (error || (data && data.error)) {
+    onlineNotice = { type: 'err', text: (data && data.error) || 'Recharge impossible.' };
+    return renderCurrentView();
+  }
+  myAccount.points = Number(data.points);
+  if (data.table) applyMpTableState(data.table, data.server_now);
+  else {
+    authNotice = { type: 'ok', text: `+${RELOAD_POINTS} crédits ajoutés à votre compte.` };
+    renderCurrentView();
+  }
+  fetchLeaderboard();
+}
+
+async function triggerMpTickIfDue() {
+  if (appView !== 'online-game' || !mpTable || !mpTable.phase_deadline || mpTickLock || mpRevealActive) return;
+  if (mpTable.phase === 'end' && Date.now() < mpEndGraceUntil) return;
+  const rem = Date.parse(mpTable.phase_deadline) - nowServerMs();
+  if (rem > 0) return;
+  mpTickLock = true;
+  await sl(Math.random() * 450);
+  if (mpRevealActive) { mpTickLock = false; return; }
+  const { data } = await sb.rpc('mp_tick', { p_table_id: mpTable.id });
+  mpTickLock = false;
+  if (data && data.ok && data.table) applyMpTableState(data.table, data.server_now);
+}
+
+function renderModeBar() {
+  const isOnline = appView === 'online-lobby' || appView === 'online-game';
+  return `<div class="mode-bar" role="tablist">
+    <button type="button" class="${isOnline ? 'on' : ''}" data-mode="online">🌐 Tables en ligne</button>
+    <button type="button" class="${!isOnline ? 'on' : ''}" data-mode="local">🖥️ Même écran (Local)</button>
+  </div>`;
+}
+
+function renderAuthFormHtml(includeGuest) {
+  const catOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  if (authTab === 'guest' && !includeGuest) authTab = 'login';
+
+  let formHtml = '';
+  if (authTab === 'login') {
+    formHtml = `<form id="authForm" autocomplete="off">
+      <div class="field">
+        <label for="f-id">Identifiant (ID)</label>
+        <input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required>
+      </div>
+      <div class="field">
+        <label for="f-pin">Code à 6 chiffres</label>
+        <input id="f-pin" name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="••••••" required>
+      </div>
+      <button type="submit" style="width:100%;margin-top:6px"${authBusy ? ' disabled' : ''}>${authBusy ? 'Connexion…' : 'Se connecter'}</button>
+    </form>`;
+  } else if (authTab === 'register') {
+    formHtml = `<form id="authForm" autocomplete="off">
+      <div class="field">
+        <label for="f-id">Choisir un identifiant (ID)</label>
+        <input id="f-id" name="id" maxlength="20" placeholder="ex : kieranpro45" required>
+        <small>2 à 20 caractères : lettres, chiffres, point, tiret ou underscore.</small>
+      </div>
+      <div class="field">
+        <label for="f-cat">Catégorie / Filière</label>
+        <select id="f-cat" name="category" required>
+          <option value="" disabled selected>Choisir une catégorie…</option>
+          ${catOptions}
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-pin">Code secret à 6 chiffres</label>
+        <input id="f-pin" name="pin" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="6 chiffres" required>
+      </div>
+      <div class="field">
+        <label for="f-pin2">Confirmer le code à 6 chiffres</label>
+        <input id="f-pin2" name="pin2" type="password" inputmode="numeric" pattern="\\d{6}" maxlength="6" placeholder="Répétez les 6 chiffres" required>
+      </div>
+      <button type="submit" style="width:100%;margin-top:6px"${authBusy ? ' disabled' : ''}>${authBusy ? 'Création…' : `Créer le compte (+${fmt(START_POINTS)} crédits)`}</button>
+    </form>`;
+  } else {
+    formHtml = `<form id="authForm" autocomplete="off">
+      <div class="field">
+        <label for="f-guest">Nom de l’invité</label>
+        <input id="f-guest" name="guest" maxlength="18" placeholder="Invité ${seated.length + 1}">
+      </div>
+      <div class="field">
+        <label for="f-pts">Crédits de départ (session uniquement)</label>
+        <select id="f-pts" name="pts">
+          <option value="500">500 crédits</option>
+          <option value="1000" selected>1 000 crédits</option>
+          <option value="2000">2 000 crédits</option>
+          <option value="5000">5 000 crédits</option>
+        </select>
+      </div>
+      <button type="submit" style="width:100%;margin-top:6px">Ajouter l’invité</button>
+    </form>`;
+  }
+
+  return `
+    <div class="tabs" role="tablist">
+      <button type="button" class="${authTab === 'login' ? 'on' : ''}" data-tab="login">Se connecter</button>
+      <button type="button" class="${authTab === 'register' ? 'on' : ''}" data-tab="register">Créer un compte</button>
+      ${includeGuest ? `<button type="button" class="${authTab === 'guest' ? 'on' : ''}" data-tab="guest">Invité</button>` : ''}
+    </div>
+    ${authNotice ? `<div class="notice ${authNotice.type}">${esc(authNotice.text)}</div>` : ''}
+    ${formHtml}`;
+}
+
+function renderOnlineLobby() {
+  const catOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  let accountHtml = '';
+
+  if (myAccount) {
+    const rem = wheelRemainingMs(myAccount.lastWheelAt);
+    accountHtml = `
+      ${authNotice ? `<div class="notice ${authNotice.type}">${esc(authNotice.text)}</div>` : ''}
+      <div class="profile-card">
+        <div class="profile-top">
+          <div class="seat-top">
+            <span style="font-size:18px">${esc(myAccount.name)}</span>
+            ${myAccount.category ? `<span class="badge cat">${esc(myAccount.category)}</span>` : ''}
+          </div>
+          <button type="button" class="danger" data-logout-online="1">Déconnexion</button>
+        </div>
+        <div class="profile-bal">${fmt(myAccount.points)} crédits</div>
+        ${!myAccount.category ? `
+          <div class="cat-fix" style="margin-bottom:10px">
+            <select id="fix-cat-online">
+              <option value="" disabled selected>Choisir votre catégorie…</option>
+              ${catOptions}
+            </select>
+            <button type="button" class="sec" data-save-cat-online="1">Valider</button>
+          </div>` : ''}
+        <div class="seat-act">
+          <button type="button" class="wheel-btn${rem > 0 ? ' cd' : ''}" data-wheel-online="1">${rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h'}</button>
+          ${myAccount.points < 5 ? `<button type="button" class="sec" data-reload-online="1">Recharger +${RELOAD_POINTS}</button>` : ''}
+        </div>
+      </div>`;
+  } else {
+    accountHtml = renderAuthFormHtml(false);
+  }
+
+  $('#app').innerHTML = `
+    ${renderModeBar()}
+    <div class="grid">
+      <section class="panel">
+        <h2>${myAccount ? 'Mon compte' : 'Connexion joueur'}</h2>
+        ${accountHtml}
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Tables en cours</h2>
+          <button type="button" class="sec" data-refresh-rooms="1">Actualiser</button>
+        </div>
+        ${!myAccount ? '<p class="empty">Connectez-vous ou créez un compte à gauche pour rejoindre ou créer une table.</p>' : ''}
+        ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
+        <div id="rooms-box">${roomsListHtml()}</div>
+
+        <hr class="divider">
+        <h3>Créer une nouvelle table</h3>
+        <form id="createRoomForm" class="row" autocomplete="off">
+          <input name="name" maxlength="28" placeholder="Nom (optionnel : sinon Table 4, 5…)">
+          <button type="submit"${myAccount ? '' : ' disabled'}>Créer</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="panel" id="lb-panel">
+      ${leaderboardSectionHtml()}
+    </section>
+  `;
+
+  bindNumericInputs();
+  const af = $('#authForm');
+  if (af) {
+    af.onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(af);
+      if (authTab === 'login') handleLogin(fd.get('id') || '', fd.get('pin') || '', 'online');
+      else handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'online');
+    };
+  }
+  const crf = $('#createRoomForm');
+  if (crf) {
+    crf.onsubmit = e => {
+      e.preventDefault();
+      createOnlineTable(new FormData(crf).get('name') || '');
+    };
+  }
+}
+
+function renderOnlineGame() {
+  if (!mpTable) return;
+  const t = mpTable;
+  const ph = t.phase;
+  const seats = Array.isArray(t.seats) ? t.seats : [];
+  const fullDealer = Array.isArray(t.dealer_cards) ? t.dealer_cards : [];
+  const visibleDealer = mpRevealActive ? fullDealer.slice(0, mpDealerShown) : fullDealer;
+  const dv = visibleDealer.length ? val(visibleDealer).t : '';
+
+  const myIdx = myAccount ? seats.findIndex(s => s.id_key === myAccount.accountKey) : -1;
+  const mySeat = myIdx >= 0 ? seats[myIdx] : null;
+  const isMyTurn = ph === 'play' && myIdx >= 0 && t.cur_seat === myIdx;
+
+  const remSec = (!mpRevealActive && t.phase_deadline)
+    ? Math.max(0, Math.ceil((Math.max(Date.parse(t.phase_deadline), ph === 'end' ? mpEndGraceUntil : 0) - nowServerMs()) / 1000))
+    : null;
+
+  const displayPts = s => {
+    let pts = Number(s.points);
+    if (mpRevealActive && Array.isArray(s.hands)) {
+      for (const h of s.hands) pts -= Number(h.y || 0);
+    }
+    return Math.max(0, Math.round(pts * 10) / 10);
+  };
+
+  /* Jetons posés directement sur le tapis vert devant chaque siège */
+  const feltBetZone = (s, i) => {
+    const isMe = i === myIdx;
+    const pts = displayPts(s);
+    const hands = Array.isArray(s.hands) ? s.hands : [];
+
+    if (ph === 'bet') {
+      if (isMe) {
+        if (pts < 5) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: 'SOLDE BAS' })}</div>`;
+        if (s.ready) {
+          return `<div class="felt-bet-zone">${Number(s.bet) >= 5
+            ? renderFeltCircleHtml(s.bet, { status: 'confirmed' })
+            : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
+        }
+        return `<div class="felt-bet-zone">${renderFeltCircleHtml(mpBetDraft, { popKey: 'mp', emptyLabel: 'MISE' })}</div>`;
+      }
+      if (s.ready) {
+        return `<div class="felt-bet-zone">${Number(s.bet) >= 5
+          ? renderFeltCircleHtml(s.bet, { status: 'confirmed' })
+          : renderFeltCircleHtml(0, { emptyLabel: 'PASSÉ' })}</div>`;
+      }
+      return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: pts < 5 ? 'SOLDE BAS' : 'MISE' })}</div>`;
+    }
+
+    if (!hands.length) {
+      return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: ph === 'play' || mpRevealActive ? 'ATTENTE' : '—' })}</div>`;
+    }
+
+    return `<div class="felt-bet-zone">${hands.map((h, j) => {
+      const showOutcome = !mpRevealActive && Boolean(h.r);
+      const isCurHand = ph === 'play' && t.cur_seat === i && t.cur_hand === j;
+      return renderFeltCircleHtml(h.bet, { status: showOutcome ? h.r : 'confirmed', cur: isCurHand });
+    }).join('')}</div>`;
+  };
+
+  const seatBody = (s, i) => {
+    const isMe = i === myIdx;
+    const pts = displayPts(s);
+    const hands = Array.isArray(s.hands) ? s.hands : [];
+
+    if (ph === 'bet') {
+      if (!isMe) {
+        if (s.ready) {
+          return Number(s.bet) >= 5
+            ? `<div class="mut" style="margin-top:8px"><span class="tag win">Mise posée</span></div>`
+            : `<div class="mut" style="margin-top:8px"><span class="tag push">Passe cette manche</span></div>`;
+        }
+        return `<div class="mut" style="margin-top:8px">${pts < 5 ? 'Solde insuffisant' : 'Place ses jetons…'}</div>`;
+      }
+      if (pts < 5) {
+        return `<div class="mut" style="margin-top:6px">Solde insuffisant (< 5)</div>
+                <div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>`;
+      }
+      if (s.ready) {
+        return `<div class="mut" style="margin-top:8px">${Number(s.bet) >= 5
+          ? '<span class="tag win">Jetons posés</span>'
+          : '<span class="tag push">Manche passée</span>'}</div>
+        <div class="mut" style="margin-top:6px">En attente des autres joueurs…</div>`;
+      }
+      return `<div class="chips">
+          ${BET_CHIPS.map(v => `<button class="k" data-v="${v}" data-mp-chip="${v}" aria-label="Ajouter ${v}"${mpBetDraft + v > pts ? ' disabled' : ''}>${v}</button>`).join('')}
+          <button class="g" data-mp-chip="0">Effacer</button>
+        </div>
+        <div class="chips" style="margin-top:8px">
+          <button data-mp-bet-go="1"${mpBetDraft >= 5 && !mpActionBusy ? '' : ' disabled'}>Confirmer</button>
+          <button class="g" data-mp-bet-pass="1"${mpActionBusy ? ' disabled' : ''}>Passer</button>
+        </div>`;
+    }
+
+    if (!hands.length) {
+      return `<div class="mut" style="margin-top:8px">${ph === 'play' || mpRevealActive ? 'Assis — joue à la prochaine manche' : 'N’a pas joué cette manche'}</div>
+              ${isMe && ph === 'end' && !mpRevealActive && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : ''}`;
+    }
+
+    return hands.map((h, j) => {
+      const cards = Array.isArray(h.c) ? h.c : [];
+      const v = val(cards);
+      const showOutcome = !mpRevealActive && Boolean(h.r);
+      return `<div class="h${ph === 'play' && t.cur_seat === i && t.cur_hand === j ? ' cur' : ''}">
+        <div class="cards">${cards.map((c, k) => renderCardHtml(c, mpFlipKeys.has(`s:${s.id_key}:${j}:${k}`))).join('')}</div>
+        <div class="ht">
+          <b>${v.t}</b>
+          ${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
+          ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
+          ${showOutcome ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(Number(h.y) - Number(h.bet)) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
+        </div>
+      </div>`;
+    }).join('') + (isMe && ph === 'end' && !mpRevealActive && pts < 5 ? `<div style="margin-top:8px"><button class="g" data-mp-reload="1">Recharger +${RELOAD_POINTS}</button></div>` : '');
+  };
+
+  let ctlButtons = '';
+  if (isMyTurn && mySeat) {
+    const h = (mySeat.hands || [])[t.cur_hand];
+    if (h) {
+      const cards = h.c || [];
+      const pts = Number(mySeat.points);
+      const bet = Number(h.bet);
+      const canDbl = pts >= bet;
+      const canSplit = cards.length === 2 && mySeat.hands.length === 1 && pv(cards[0]) === pv(cards[1]) && pts >= bet;
+      ctlButtons = `
+        <button data-mp-act="hit"${mpActionBusy ? ' disabled' : ''}>Tirer</button>
+        <button data-mp-act="stand"${mpActionBusy ? ' disabled' : ''}>Rester</button>
+        <button data-mp-act="dbl"${canDbl && !mpActionBusy ? '' : ' disabled'}>Doubler</button>
+        <button data-mp-act="split"${canSplit && !mpActionBusy ? '' : ' disabled'}>Séparer</button>`;
+    }
+  } else if (ph === 'end' && !mpRevealActive) {
+    ctlButtons = `<button data-mp-next="1"${mpActionBusy ? ' disabled' : ''}>Manche suivante</button>`;
+  } else if (myIdx < 0 && myAccount && seats.length < t.max_seats) {
+    ctlButtons = `<button data-mp-join="${esc(t.id)}">S’asseoir à cette table</button>`;
+  }
+
+  const displayMsg = mpRevealActive ? 'Le croupier joue…' : (t.message || '');
+  const useArc = seats.length <= 6;
+
+  $('#app').innerHTML = `
+    <div class="topbar">
+      <button class="sec" data-mp-leave="1">← Quitter la table</button>
+      <div class="topbar-mid">
+        <span>${esc(t.name)}</span>
+        <span class="badge acc">${seats.length}/${t.max_seats} joueurs</span>
+      </div>
+      <button class="sec" data-mp-toggle-lb="1">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
+    </div>
+
+    ${onlineNotice ? `<div class="notice ${onlineNotice.type}">${esc(onlineNotice.text)}</div>` : ''}
+
+    <div class="table-shell">
+      <div class="table">
+        ${dealerRackHtml()}
+        <div class="dl">
+          <div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div>
+          <div class="cards">
+            ${visibleDealer.map((c, k) => renderCardHtml(c, mpFlipKeys.has('d:' + k))).join('')}
+            ${ph === 'play' ? '<div class="c e"></div>' : ''}
+          </div>
+        </div>
+        ${feltArcHtml('arc-mp', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
+        <div class="pl${useArc ? ' arc' : ''}">
+          ${seats.map((s, i) => `
+            <div class="seat-slot"${useArc ? seatArcStyle(i, seats.length) : ''}>
+              ${feltBetZone(s, i)}
+              <div class="p${i === myIdx ? ' me-seat' : ''}${ph === 'play' && t.cur_seat === i ? ' act' : ''}${displayPts(s) < 5 && ph === 'bet' ? ' out' : ''}">
+                <div class="nm">
+                  <span>${esc(s.name)}${i === myIdx ? ' <span class="badge me">Vous</span>' : ''}</span>
+                  ${s.category ? `<span class="badge acc">${esc(s.category)}</span>` : ''}
+                </div>
+                <div class="mut">Crédits : <b>${fmt(displayPts(s))}</b></div>
+                ${seatBody(s, i)}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="ctl">
+        <div class="msg">
+          ${esc(displayMsg)}
+          ${remSec !== null ? `<span class="cd-pill" data-mp-cd="1">⏱ ${remSec}s</span>` : ''}
+        </div>
+        ${ctlButtons}
+        <div class="mut">Sabot : ${t.shoe_count} cartes</div>
+      </div>
+    </div>
+
+    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}
+  `;
+
+  mpFlipKeys.clear();
+}
+
+/* ============================================================
+   MODE MÊME ÉCRAN (LOCAL)
+   ============================================================ */
+function syncLocalPlayer(p, deltaStats = null) {
+  if (!sb || !p.accountKey || !p.pinHash) return;
+  const payload = {
+    p_id_key: p.accountKey,
+    p_pin_hash: p.pinHash,
+    p_points: Math.round(p.points * 10) / 10,
+    p_d_hands: (deltaStats && deltaStats.hands) || 0,
+    p_d_wins: (deltaStats && deltaStats.wins) || 0,
+    p_d_bjs: (deltaStats && deltaStats.blackjacks) || 0,
+    p_d_reloads: (deltaStats && deltaStats.reloads) || 0
+  };
+  syncQueue = syncQueue.then(async () => {
+    const { data, error } = await sb.rpc('pbj_sync', payload);
+    if (error || (data && data.error)) setDbStatus(false, 'Erreur de sauvegarde');
+    else setDbStatus(true, 'Synchronisé en ligne');
+  });
+}
+
+const mkShoe = () => {
+  const s = [];
+  for (let d = 0; d < 6; d++) for (let u = 0; u < 4; u++) for (let r = 0; r < 13; r++) s.push({ r, u });
+  for (let i = s.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [s[i], s[j]] = [s[j], s[i]]; }
+  return s;
+};
+const drawLocal = () => { if (!G.shoe.length) G.shoe = mkShoe(); const c = G.shoe.pop(); c.n = 1; return c; };
+
+function handleGuest(nameRaw, pts) {
+  if (seated.length >= MAX_LOCAL_PLAYERS) { authNotice = { type: 'err', text: `Table complète (${MAX_LOCAL_PLAYERS} max).` }; return renderLocalLobby(); }
+  const name = nameRaw.trim() || `Invité ${seated.length + 1}`;
+  seated.push({ name: name.slice(0, 18), accountKey: null, pinHash: null, category: null, lastWheelAt: null, points: +pts || START_POINTS, last: 25 });
+  authNotice = { type: 'ok', text: `${name} ajouté en tant qu’invité.` };
+  renderLocalLobby();
+}
+
+function renderLocalLobby() {
+  G = { ph: 'setup' };
+  const catOptions = CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+  const canStart = seated.some(p => p.points >= 5);
+
+  $('#app').innerHTML = `
+    ${renderModeBar()}
+    <div class="grid">
+      <section class="panel">
+        <h2>Ajouter un joueur (même écran)</h2>
+        ${renderAuthFormHtml(true)}
+      </section>
+
+      <section class="panel">
+        <h2>Joueurs à la table (${seated.length}/${MAX_LOCAL_PLAYERS})</h2>
+        ${!seated.length
+          ? '<p class="empty">Connectez un compte ou ajoutez un invité pour lancer une partie sur cet écran.</p>'
+          : `<div class="seat-list">${seated.map((p, i) => {
+              const rem = p.accountKey ? wheelRemainingMs(p.lastWheelAt) : 0;
+              return `<div class="seat">
+                <div class="seat-info">
+                  <div class="seat-top">
+                    <span>${esc(p.name)}</span>
+                    ${p.category ? `<span class="badge cat">${esc(p.category)}</span>` : ''}
+                    <span class="badge ${p.accountKey ? 'acc' : 'gst'}">${p.accountKey ? 'Compte' : 'Invité'}</span>
+                  </div>
+                  <div class="mut">Solde : <b>${fmt(p.points)} crédits</b>${p.points < 5 ? ' (insuffisant)' : ''}</div>
+                  ${p.accountKey && !p.category ? `
+                    <div class="cat-fix">
+                      <select id="fix-cat-${i}"><option value="" disabled selected>Catégorie…</option>${catOptions}</select>
+                      <button type="button" class="sec" data-save-cat="${i}">Valider</button>
+                    </div>` : ''}
+                </div>
+                <div class="seat-act">
+                  ${p.accountKey ? `<button type="button" class="wheel-btn${rem > 0 ? ' cd' : ''}" data-wheel-seat="${i}">${rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h'}</button>` : ''}
+                  ${p.accountKey && p.points < 5 ? `<button type="button" class="sec" data-reload-seat="${i}">+${RELOAD_POINTS}</button>` : ''}
+                  <button type="button" class="danger" data-remove-seat="${i}">Retirer</button>
+                </div>
+              </div>`;
+            }).join('')}</div>`}
+        <button id="goLocal" style="width:100%;margin-top:8px"${canStart ? '' : ' disabled'}>Ouvrir la table locale</button>
+      </section>
+    </div>
+
+    <section class="panel" id="lb-panel">${leaderboardSectionHtml()}</section>
+  `;
+
+  bindNumericInputs();
+  const af = $('#authForm');
+  if (af) {
+    af.onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(af);
+      if (authTab === 'login') handleLogin(fd.get('id') || '', fd.get('pin') || '', 'local');
+      else if (authTab === 'register') handleRegister(fd.get('id') || '', fd.get('category') || '', fd.get('pin') || '', fd.get('pin2') || '', 'local');
+      else handleGuest(fd.get('guest') || '', fd.get('pts'));
+    };
+  }
+  const goBtn = $('#goLocal');
+  if (goBtn) goBtn.onclick = startLocalGame;
+}
+
+function startLocalGame() {
+  if (!seated.some(p => p.points >= 5)) return;
+  showLbInGame = false;
+  appView = 'local-game';
+  G = {
+    shoe: mkShoe(), D: [], cur: null,
+    P: seated.map(s => ({ ...s, bet: 0, last: s.last || 25, hands: [], out: s.points < 5 }))
+  };
+  localRound();
+}
+
+function localRound() {
+  if (G.shoe.length < 78) G.shoe = mkShoe();
+  G.D = []; G.cur = null; G.ph = 'bet';
+  G.P.forEach(p => { p.hands = []; p.out = p.points < 5; p.bet = p.out ? 0 : Math.min(p.last, Math.floor(p.points)); });
+  G.msg = 'Placez vos mises (minimum 5 crédits)';
+  renderLocalGame();
+}
+
+function localDeal() {
+  const a = G.P.filter(p => p.bet >= 5);
+  if (!a.length) return;
+  a.forEach(p => { p.points -= p.bet; p.last = p.bet; p.hands = [{ c: [], bet: p.bet }]; syncLocalPlayer(p); });
+  for (let k = 0; k < 2; k++) { a.forEach(p => p.hands[0].c.push(drawLocal())); if (!k) G.D.push(drawLocal()); }
+  a.forEach(p => { const h = p.hands[0]; if (val(h.c).t === 21) h.bj = h.done = 1; });
+  G.ph = 'play';
+  localNxt();
+}
+
+function localNxt() {
+  for (const [i, p] of G.P.entries()) {
+    for (const [j, h] of p.hands.entries()) {
+      if (!h.done) { G.cur = { p: i, h: j }; G.msg = p.name + ', à vous de jouer'; return renderLocalGame(); }
+    }
+  }
+  G.cur = null;
+  localDealer();
+}
+
+async function localDealer() {
+  G.ph = 'dealer'; G.msg = 'Le croupier joue…'; renderLocalGame();
+  if (G.P.some(p => p.hands.some(h => !h.bust))) {
+    await sl(750); G.D.push(drawLocal()); renderLocalGame(); await sl(1350);
+    while (!(G.D.length === 2 && val(G.D).t === 21) && val(G.D).t < 17) {
+      G.D.push(drawLocal()); renderLocalGame(); await sl(1350);
+    }
+  }
+  const d = val(G.D).t, bj = G.D.length === 2 && d === 21;
+  G.P.forEach(p => {
+    let hands = 0, wins = 0, bjs = 0;
+    p.hands.forEach(h => {
+      hands++;
+      const v = val(h.c).t;
+      let r = 'lose', y = 0;
+      if (h.bust) {}
+      else if (h.bj) { bjs++; if (bj) { r = 'push'; y = h.bet; } else { r = 'win'; y = h.bet * 2.5; wins++; } }
+      else if (bj) {}
+      else if (d > 21 || v > d) { r = 'win'; y = h.bet * 2; wins++; }
+      else if (v === d) { r = 'push'; y = h.bet; }
+      h.r = r; h.y = y; p.points += y;
+    });
+    p.out = p.points < 5;
+    if (hands > 0) syncLocalPlayer(p, { hands, wins, blackjacks: bjs });
+  });
+  G.ph = 'end'; G.cur = null;
+  G.msg = G.D.length < 2 ? 'Tous les joueurs ont brûlé' : bj ? 'Le croupier fait blackjack !' : d > 21 ? 'Le croupier brûle avec ' + d : 'Le croupier s’arrête sur ' + d;
+  if (G.P.every(p => p.out)) G.msg += '. Plus aucun joueur n’a assez de crédits.';
+  renderLocalGame();
+  if (showLbInGame) syncQueue.then(() => fetchLeaderboard());
+}
+
+function localAct(d) {
+  const a = d.a;
+  if (a === 'bet') {
+    const p = G.P[d.i];
+    const v = +d.v;
+    p.bet = v ? Math.min(Math.floor(p.points), p.bet + v) : 0;
+    lastChipPop = v ? { key: 'loc:' + d.i, denom: v, ts: Date.now() } : null;
+    return renderLocalGame();
+  }
+  if (a === 'deal') return localDeal();
+  if (a === 'next') return G.P.some(p => !p.out) ? localRound() : backToLocalLobby();
+  if (a === 'lobby') return backToLocalLobby();
+  if (a === 'toggle-lb') { showLbInGame = !showLbInGame; renderLocalGame(); if (showLbInGame) fetchLeaderboard(); return; }
+  if (a === 'reload-game') {
+    const p = G.P[+d.i];
+    if (p && p.accountKey && p.points < 5) { p.points += RELOAD_POINTS; p.out = false; syncLocalPlayer(p, { reloads: 1 }); renderLocalGame(); }
+    return;
+  }
+  const p = G.P[G.cur.p], h = p.hands[G.cur.h];
+  if (a === 'hit') h.c.push(drawLocal());
+  else if (a === 'stand') h.done = 1;
+  else if (a === 'dbl') { p.points -= h.bet; h.bet *= 2; h.c.push(drawLocal()); h.done = 1; syncLocalPlayer(p); }
+  else if (a === 'split') {
+    if (h.c.length !== 2 || p.hands.length !== 1 || pv(h.c[0]) !== pv(h.c[1]) || p.points < h.bet) return;
+    p.points -= h.bet;
+    const n = { c: [h.c.pop()], bet: h.bet };
+    h.c.push(drawLocal()); n.c.push(drawLocal());
+    p.hands.splice(G.cur.h + 1, 0, n);
+    if (!h.c[0].r) h.done = n.done = 1;
+    syncLocalPlayer(p);
+  }
+  p.hands.forEach(x => { const v = val(x.c).t; if (v > 21) x.bust = x.done = 1; else if (v === 21) x.done = 1; });
+  localNxt();
+}
+
+function backToLocalLobby() {
+  seated = G.P.map(p => ({
+    name: p.name, accountKey: p.accountKey, pinHash: p.pinHash,
+    category: p.category, lastWheelAt: p.lastWheelAt, points: p.points, last: p.last
+  }));
+  if (myAccount) {
+    const me = seated.find(s => s.accountKey === myAccount.accountKey);
+    if (me) myAccount.points = me.points;
+  }
+  appView = 'local-lobby';
+  authNotice = null;
+  renderLocalLobby();
+  syncQueue.then(() => fetchLeaderboard());
+}
+
+const chLocal = c => {
+  const flip = Boolean(c.n);
+  c.n = 0;
+  return renderCardHtml(c, flip);
+};
+
+function renderLocalGame() {
+  const ph = G.ph, cu = G.cur, dv = G.D.length ? val(G.D).t : '';
+
+  const feltBetZone = (p, i) => {
+    if (ph === 'bet') {
+      if (p.out) return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: 'SOLDE BAS' })}</div>`;
+      return `<div class="felt-bet-zone">${renderFeltCircleHtml(p.bet, { popKey: 'loc:' + i, emptyLabel: 'MISE' })}</div>`;
+    }
+    if (!p.hands.length) {
+      return `<div class="felt-bet-zone">${renderFeltCircleHtml(0, { emptyLabel: '—' })}</div>`;
+    }
+    return `<div class="felt-bet-zone">${p.hands.map((h, j) => {
+      const isCurHand = cu && cu.p === i && cu.h === j;
+      return renderFeltCircleHtml(h.bet, { status: h.r || 'confirmed', cur: isCurHand });
+    }).join('')}</div>`;
+  };
+
+  const hs = (p, i) => !p.hands.length
+    ? `<div class="mut" style="margin-top:8px">${p.out ? 'Solde insuffisant' : 'Ne joue pas'}</div>${ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
+    : p.hands.map((h, j) => {
+        const v = val(h.c);
+        return `<div class="h${cu && cu.p === i && cu.h === j ? ' cur' : ''}">
+          <div class="cards">${h.c.map(chLocal).join('')}</div>
+          <div class="ht">
+            <b>${v.t}</b>${v.soft && v.t < 21 ? '<span>souple</span>' : ''}
+            ${h.bj ? '<span class="tag win">Blackjack</span>' : h.bust ? '<span class="tag lose">Brûlé</span>' : ''}
+            ${h.r ? `<span class="tag ${h.r}">${h.r === 'win' ? '+' + fmt(h.y - h.bet) : h.r === 'push' ? 'Égalité' : '−' + fmt(h.bet)}</span>` : ''}
+          </div>
+        </div>`;
+      }).join('') + (ph === 'end' && p.out && p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : '');
+
+  const bu = (p, i) => p.out
+    ? `<div class="mut" style="margin-top:6px">Solde insuffisant (< 5)</div>${p.accountKey ? `<div style="margin-top:8px"><button class="g" data-a="reload-game" data-i="${i}">Recharger +${RELOAD_POINTS}</button></div>` : ''}`
+    : `<div class="chips">${BET_CHIPS.map(v => `<button class="k" data-a="bet" data-i="${i}" data-v="${v}" aria-label="Ajouter ${v}"${p.bet + v > p.points ? ' disabled' : ''}>${v}</button>`).join('')}<button class="g" data-a="bet" data-i="${i}" data-v="0">Effacer</button></div>`;
+
+  const p = cu && G.P[cu.p], h = cu && p.hands[cu.h];
+  let b = '';
+  if (ph === 'bet') b = `<button data-a="deal"${G.P.some(q => q.bet >= 5) ? '' : ' disabled'}>Distribuer</button>`;
+  else if (ph === 'play') {
+    b = `<button data-a="hit">Tirer</button><button data-a="stand">Rester</button>
+         <button data-a="dbl"${p.points >= h.bet ? '' : ' disabled'}>Doubler</button>
+         <button data-a="split"${h.c.length === 2 && p.hands.length === 1 && pv(h.c[0]) === pv(h.c[1]) && p.points >= h.bet ? '' : ' disabled'}>Séparer</button>`;
+  } else if (ph === 'end') b = `<button data-a="next">${G.P.some(q => !q.out) ? 'Manche suivante' : 'Retour au lobby'}</button>`;
+
+  const useArc = G.P.length <= 6;
+
+  $('#app').innerHTML = `
+    <div class="topbar">
+      <button class="sec" data-a="lobby"${ph === 'bet' || ph === 'end' ? '' : ' disabled'}>← Retour au lobby</button>
+      <button class="sec" data-a="toggle-lb">${showLbInGame ? 'Masquer les classements' : 'Classements'}</button>
+    </div>
+    <div class="table-shell">
+      <div class="table">
+        ${dealerRackHtml()}
+        <div class="dl"><div class="lab">Croupier ${dv !== '' ? '(' + dv + ')' : ''}</div><div class="cards">${G.D.map(chLocal).join('')}${ph === 'play' ? '<div class="c e"></div>' : ''}</div></div>
+        ${feltArcHtml('arc-loc', 'POLYBLACKJACK • LE BLACKJACK PAIE 3 POUR 2 • LE CROUPIER RESTE SUR 17')}
+        <div class="pl${useArc ? ' arc' : ''}">${G.P.map((q, i) => `
+          <div class="seat-slot"${useArc ? seatArcStyle(i, G.P.length) : ''}>
+            ${feltBetZone(q, i)}
+            <div class="p${cu && cu.p === i ? ' act' : ''}${q.out ? ' out' : ''}">
+              <div class="nm"><span>${esc(q.name)}</span><span class="badge ${q.accountKey ? 'acc' : 'gst'}">${q.category ? esc(q.category) : (q.accountKey ? 'Compte' : 'Invité')}</span></div>
+              <div class="mut">Crédits : <b>${fmt(q.points)}</b></div>${ph === 'bet' ? bu(q, i) : hs(q, i)}
+            </div>
+          </div>`).join('')}</div>
+      </div>
+      <div class="ctl"><div class="msg">${G.msg}</div>${b}<div class="mut">Sabot : ${G.shoe.length} cartes</div></div>
+    </div>
+    ${showLbInGame ? `<section class="panel" id="lb-panel" style="margin-top:16px">${leaderboardSectionHtml()}</section>` : ''}
+  `;
+}
+
+/* --- Utilitaires & Timers globaux --- */
+function bindNumericInputs() {
+  $('#app').querySelectorAll('input[inputmode="numeric"]').forEach(inp => {
+    inp.oninput = () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); };
+  });
+}
+
+function renderCurrentView() {
+  if (appView === 'online-lobby') renderOnlineLobby();
+  else if (appView === 'online-game') renderOnlineGame();
+  else if (appView === 'local-lobby') renderLocalLobby();
+  else if (appView === 'local-game') renderLocalGame();
+}
+
+setInterval(() => {
+  const onWh = document.querySelector('[data-wheel-online]');
+  if (onWh && myAccount) {
+    const rem = wheelRemainingMs(myAccount.lastWheelAt);
+    onWh.classList.toggle('cd', rem > 0);
+    onWh.textContent = rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h';
+  }
+  document.querySelectorAll('[data-wheel-seat]').forEach(btn => {
+    const p = seated[+btn.dataset.wheelSeat];
+    if (!p || !p.accountKey) return;
+    const rem = wheelRemainingMs(p.lastWheelAt);
+    btn.classList.toggle('cd', rem > 0);
+    btn.textContent = rem > 0 ? '⏳ ' + fmtCountdown(rem) : '🎡 Roue 24h';
+  });
+  const modalCd = document.querySelector('[data-wheel-modal-cd]');
+  if (modalCd && wheelState.open && !wheelState.spinning) {
+    const p = getWheelAccount();
+    if (p) {
+      const rem = wheelRemainingMs(p.lastWheelAt);
+      if (rem > 0) modalCd.textContent = fmtCountdown(rem);
+      else renderWheelModal();
+    }
+  }
+  if (appView === 'online-game' && mpTable && mpTable.phase_deadline && !mpRevealActive) {
+    const targetMs = Math.max(Date.parse(mpTable.phase_deadline), mpTable.phase === 'end' ? mpEndGraceUntil : 0);
+    const remMs = targetMs - nowServerMs();
+    const el = document.querySelector('[data-mp-cd]');
+    if (el) el.textContent = '⏱ ' + Math.max(0, Math.ceil(remMs / 1000)) + 's';
+    if (remMs <= 0) triggerMpTickIfDue();
+  }
+}, 1000);
+
+setInterval(() => {
+  if (appView === 'online-lobby') fetchOnlineRooms();
+}, 6000);
+
+/* --- Gestionnaire de clics centralisé --- */
+$('#app').onclick = e => {
+  const mode = e.target.closest('[data-mode]');
+  if (mode) {
+    const target = mode.dataset.mode;
+    authNotice = null; onlineNotice = null;
+    if (target === 'online') {
+      appView = 'online-lobby';
+      renderOnlineLobby();
+      fetchOnlineRooms();
+    } else {
+      if (myAccount && !seated.length) seated.push({ ...myAccount, last: 25 });
+      appView = 'local-lobby';
+      renderLocalLobby();
+    }
+    return;
+  }
+
+  const tab = e.target.closest('[data-tab]');
+  if (tab) { authTab = tab.dataset.tab; authNotice = null; return renderCurrentView(); }
+
+  if (e.target.closest('[data-logout-online]')) {
+    myAccount = null; authNotice = null; return renderOnlineLobby();
+  }
+  if (e.target.closest('[data-wheel-online]')) return openWheelModal({ mode: 'online' });
+  if (e.target.closest('[data-reload-online]')) return onlineReload(false);
+  if (e.target.closest('[data-save-cat-online]')) {
+    const sel = $('#fix-cat-online');
+    if (sel && sel.value) handleAssignCategory(myAccount, sel.value);
+    return;
+  }
+  if (e.target.closest('[data-refresh-rooms]')) return fetchOnlineRooms();
+
+  const mpJoin = e.target.closest('[data-mp-join]');
+  if (mpJoin && !mpJoin.disabled) return joinOnlineTable(mpJoin.dataset.mpJoin);
+  if (e.target.closest('[data-mp-leave]')) return leaveOnlineTable();
+  if (e.target.closest('[data-mp-toggle-lb]')) {
+    showLbInGame = !showLbInGame; renderOnlineGame(); if (showLbInGame) fetchLeaderboard(); return;
+  }
+  if (e.target.closest('[data-mp-reload]')) return onlineReload(true);
+  if (e.target.closest('[data-mp-next]')) return onlineNextRound();
+
+  const chip = e.target.closest('[data-mp-chip]');
+  if (chip && !chip.disabled && myAccount) {
+    const v = +chip.dataset.mpChip;
+    mpBetDraft = v ? Math.min(Math.floor(myAccount.points), mpBetDraft + v) : 0;
+    lastChipPop = v ? { key: 'mp', denom: v, ts: Date.now() } : null;
+    return renderOnlineGame();
+  }
+  if (e.target.closest('[data-mp-bet-go]')) return onlinePlaceBet(mpBetDraft);
+  if (e.target.closest('[data-mp-bet-pass]')) return onlinePlaceBet(0);
+
+  const mpAct = e.target.closest('[data-mp-act]');
+  if (mpAct && !mpAct.disabled) return onlineAction(mpAct.dataset.mpAct);
+
+  const rem = e.target.closest('[data-remove-seat]');
+  if (rem) { seated.splice(+rem.dataset.removeSeat, 1); authNotice = null; return renderLocalLobby(); }
+  const rel = e.target.closest('[data-reload-seat]');
+  if (rel) {
+    const p = seated[+rel.dataset.reloadSeat];
+    if (p && p.accountKey && p.points < 5) {
+      p.points += RELOAD_POINTS; syncLocalPlayer(p, { reloads: 1 });
+      authNotice = { type: 'ok', text: `+${RELOAD_POINTS} crédits ajoutés à ${p.name}.` };
+      renderLocalLobby(); syncQueue.then(() => fetchLeaderboard());
+    }
+    return;
+  }
+  const wh = e.target.closest('[data-wheel-seat]');
+  if (wh) return openWheelModal({ mode: 'local', idx: +wh.dataset.wheelSeat });
+  const scat = e.target.closest('[data-save-cat]');
+  if (scat) {
+    const idx = +scat.dataset.saveCat;
+    const sel = $(`#fix-cat-${idx}`);
+    if (sel && sel.value) handleAssignCategory(seated[idx], sel.value);
+    return;
+  }
+
+  const lbCat = e.target.closest('[data-lb-cat]');
+  if (lbCat) {
+    selectedLbCat = lbCat.dataset.lbCat;
+    leaderboardLoaded = false;
+    const panel = $('#lb-panel');
+    if (panel) panel.innerHTML = leaderboardSectionHtml();
+    return fetchLeaderboard();
+  }
+  if (e.target.closest('[data-refresh-lb]')) return fetchLeaderboard();
+
+  const b = e.target.closest('[data-a]');
+  if (b && !b.disabled) localAct(b.dataset);
+};
+
+renderOnlineLobby();
+fetchOnlineRooms();
+fetchLeaderboard();
+</script>
+</body>
+</html>
